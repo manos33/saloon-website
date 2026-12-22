@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="el">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Saloon Beachbar &amp; Restaurant — Customer Feedback</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Jost:wght@400;500;600;700&family=Literata:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="icon" type="image/png" href="favicon.png">
+
+  <!-- Supabase JS Client SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      color-scheme: only light;
+      --br: #8b5e3c;
+      --accent: #d67c5e;
+      --olive: #4c6b40;
+      --sub: #b2845d;
+      --sand: #f5ebdd;
+      --dark-sand: #e6d8c3;
+      --cream: #fff9f0;
+      --dark: #2C1A0E;
+      --muted: #8B7355;
+    }
+
+    body.theme-dark {
+      color-scheme: dark;
+      --cream: #1C1512;
+      --dark: #f5ebdd;
+      --br: #b2845d;
+      --accent: #e09176;
+      --olive: #6a8c5d;
+      --sub: #d6b396;
+      --sand: #2C1A0E;
+      --dark-sand: #3D2616;
+      --muted: #a6917a;
+    }
+
+    body {
+      background-color: var(--cream);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
+      font-family: 'Literata', serif;
+      color: var(--dark);
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.3s ease, color 0.3s ease;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    /* Language Toggle visibility */
+    [lang-en], [lang-el], [lang-de], [lang-fr], [lang-it] {
+      display: none;
+      opacity: 0;
+    }
+
+    @keyframes wordEntrance {
+      0% { opacity: 0; transform: translateY(6px); filter: blur(4px); }
+      100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+
+    body[data-lang="el"] [lang-el] { display: inline; animation: wordEntrance 0.4s ease forwards; }
+    body[data-lang="en"] [lang-en] { display: inline; animation: wordEntrance 0.4s ease forwards; }
+    body[data-lang="de"] [lang-de] { display: inline; animation: wordEntrance 0.4s ease forwards; }
+    body[data-lang="fr"] [lang-fr] { display: inline; animation: wordEntrance 0.4s ease forwards; }
+    body[data-lang="it"] [lang-it] { display: inline; animation: wordEntrance 0.4s ease forwards; }
+
+    .header-container {
+      background: linear-gradient(180deg, var(--sand) 0%, var(--cream) 100%);
+      padding: 35px 20px 22px;
+      text-align: center;
+      border-bottom: 1px solid var(--dark-sand);
+      position: relative;
+    }
+
+    .mh-logo {
+      font-family: 'Literata', serif;
+      font-size: 38px;
+      font-weight: 600;
+      color: var(--br);
+      letter-spacing: 2px;
+      line-height: 1;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .mh-sub {
+      font-family: 'Jost', sans-serif;
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--sub);
+      font-weight: 600;
+    }
+
+    /* Floating Theme Toggle & Navigation */
+    .theme-toggle-btn {
+      position: fixed;
+      bottom: 25px;
+      left: 20px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(214, 124, 94, 0.4);
+      color: var(--accent);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+      backdrop-filter: blur(8px);
+      z-index: 999;
+      transition: transform 0.2s ease;
+    }
+    .theme-toggle-btn:active { transform: scale(0.9); }
+    body.theme-dark .theme-toggle-btn {
+      background: rgba(28, 21, 18, 0.88);
+      border-color: rgba(224, 145, 118, 0.4);
+      color: var(--accent);
+    }
+
+    .back-menu-btn {
+      position: fixed;
+      bottom: 25px;
+      right: 20px;
+      background: var(--accent);
+      color: white;
+      text-decoration: none;
+      padding: 12px 20px;
+      border-radius: 25px;
+      font-family: 'Jost', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(214, 124, 94, 0.35);
+      z-index: 999;
+      transition: all 0.3s ease;
+    }
+    .back-menu-btn:active { transform: scale(0.95); }
+
+    /* Language Control */
+    .lang-segmented-control {
+      display: inline-flex;
+      background: rgba(139, 94, 60, 0.08);
+      border-radius: 25px;
+      padding: 3px;
+      position: relative;
+      border: 1px solid rgba(139, 94, 60, 0.15);
+      width: 280px;
+      max-width: 90vw;
+      margin-top: 15px;
+    }
+    .lang-slider {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 5);
+      height: 30px;
+      background: var(--accent);
+      border-radius: 25px;
+      box-shadow: 0 4px 12px rgba(214, 124, 94, 0.4);
+      transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+      z-index: 1;
+    }
+    .lang-segment-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--br);
+      font-family: 'Jost', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      z-index: 2;
+      transition: color 0.3s ease;
+      outline: none;
+      border-radius: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      height: 30px;
+    }
+    body[data-lang="el"] .lang-slider { transform: translateX(0); }
+    body[data-lang="en"] .lang-slider { transform: translateX(100%); }
+    body[data-lang="de"] .lang-slider { transform: translateX(200%); }
+    body[data-lang="fr"] .lang-slider { transform: translateX(300%); }
+    body[data-lang="it"] .lang-slider { transform: translateX(400%); }
+
+    body[data-lang="el"] .lang-segment-btn[onclick*="'el'"],
+    body[data-lang="en"] .lang-segment-btn[onclick*="'en'"],
+    body[data-lang="de"] .lang-segment-btn[onclick*="'de'"],
+    body[data-lang="fr"] .lang-segment-btn[onclick*="'fr'"],
+    body[data-lang="it"] .lang-segment-btn[onclick*="'it'"] { color: #fff; }
+
+    /* Main Form Container */
+    .feedback-container {
+      max-width: 600px;
+      margin: 25px auto;
+      padding: 0 20px;
+    }
+
+    .feedback-card {
+      background: var(--sand);
+      border: 1px solid var(--dark-sand);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+      margin-bottom: 24px;
+      transition: all 0.3s ease;
+    }
+
+    .step-title {
+      font-family: 'Literata', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--br);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .step-subtitle {
+      font-family: 'Jost', sans-serif;
+      font-size: 14px;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    /* Overall Star Rating */
+    .star-rating-wrap {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 15px 0 10px;
+      direction: ltr;
+    }
+    .star-rating-wrap i {
+      font-size: 38px;
+      color: var(--dark-sand);
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.05));
+    }
+    .star-rating-wrap i.active,
+    .star-rating-wrap i.hovered {
+      color: #f1c40f;
+      transform: scale(1.18);
+      filter: drop-shadow(0 4px 12px rgba(241, 196, 15, 0.4));
+    }
+
+    .emoji-reaction-box {
+      text-align: center;
+      font-size: 36px;
+      height: 48px;
+      margin-top: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .reaction-label {
+      font-family: 'Jost', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--accent);
+      text-align: center;
+      margin-top: 4px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      min-height: 20px;
+    }
+
+    /* Category Specific Ratings */
+    .cat-rating-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px dashed var(--dark-sand);
+    }
+    .cat-rating-row:last-child { border-bottom: none; }
+
+    .cat-rating-label {
+      font-family: 'Literata', serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--br);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cat-rating-label i { color: var(--accent); font-size: 16px; }
+
+    .mini-stars {
+      display: flex;
+      gap: 6px;
+    }
+    .mini-stars i {
+      font-size: 22px;
+      color: var(--dark-sand);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mini-stars i.active {
+      color: #f1c40f;
+      transform: scale(1.1);
+    }
+
+    /* Choice Chips */
+    .chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 15px;
+    }
+
+    .choice-chip {
+      background: var(--cream);
+      border: 1px solid var(--dark-sand);
+      color: var(--br);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-family: 'Jost', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .choice-chip.selected {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(214, 124, 94, 0.3);
+      transform: translateY(-2px);
+    }
+
+    /* Input Fields */
+    .field-label {
+      font-family: 'Literata', serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--br);
+      margin-top: 15px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .req-star { color: var(--accent); font-weight: bold; }
+
+    .input-field {
+      width: 100%;
+      background: var(--cream);
+      border: 1px solid var(--dark-sand);
+      border-radius: 14px;
+      padding: 14px;
+      font-family: 'Jost', sans-serif;
+      font-size: 14.5px;
+      color: var(--dark);
+      outline: none;
+      transition: border 0.3s ease, box-shadow 0.3s ease;
+    }
+    .input-field:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(214, 124, 94, 0.15);
+    }
+
+    .feedback-textarea {
+      width: 100%;
+      height: 110px;
+      background: var(--cream);
+      border: 1px solid var(--dark-sand);
+      border-radius: 16px;
+      padding: 14px;
+      font-family: 'Jost', sans-serif;
+      font-size: 14px;
+      color: var(--dark);
+      outline: none;
+      resize: vertical;
+      transition: border 0.3s ease;
+    }
+    .feedback-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(214, 124, 94, 0.15);
+    }
+
+    /* Consent Checkbox Box */
+    .consent-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: rgba(214, 124, 94, 0.05);
+      border: 1px solid rgba(214, 124, 94, 0.2);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-top: 20px;
+    }
+    .consent-checkbox {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .consent-label {
+      font-family: 'Jost', sans-serif;
+      font-size: 12.5px;
+      color: var(--dark);
+      line-height: 1.45;
+      cursor: pointer;
+    }
+
+    /* Action Submit Button */
+    .submit-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 25px;
+      padding: 16px;
+      font-family: 'Jost', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(214, 124, 94, 0.35);
+      transition: all 0.3s ease;
+      margin-top: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .submit-btn:active { transform: scale(0.97); }
+
+    /* Smart Google Redirect Box (For 4-5 Stars) */
+    .google-redirect-card {
+      background: linear-gradient(135deg, rgba(214,124,94,0.08), rgba(212,169,106,0.12));
+      border: 1px solid rgba(214,124,94,0.3);
+      border-radius: 20px;
+      padding: 22px;
+      text-align: center;
+      margin-top: 20px;
+    }
+    .google-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #4285F4;
+      color: white;
+      padding: 14px 24px;
+      border-radius: 25px;
+      text-decoration: none;
+      font-family: 'Jost', sans-serif;
+      font-weight: 700;
+      font-size: 14.5px;
+      margin-top: 15px;
+      box-shadow: 0 4px 15px rgba(66, 133, 244, 0.3);
+      transition: all 0.3s ease;
+    }
+    .google-btn:active { transform: scale(0.96); }
+  </style>
+</head>
+
+<body data-lang="el">
+
+  <!-- HEADER -->
+  <div class="header-container">
+    <div class="mh-logo">
+      S A L <svg viewBox="0 0 100 85" width="1em" height="0.85em" xmlns="http://www.w3.org/2000/svg" fill="currentColor"
+        style="color: #d67c5e; vertical-align: middle; margin: 0 0.05em; transform: translateY(-0.08em);">
+        <path d="M 15,40 A 35,35 0 0,1 85,40 Z" />
+        <rect x="0" y="45" width="100" height="6" />
+        <rect x="15" y="55" width="70" height="6" />
+        <rect x="30" y="65" width="40" height="6" />
+        <rect x="40" y="75" width="20" height="6" />
+      </svg> O N
+    </div>
+    <div class="mh-sub">Beachbar &nbsp;·&nbsp; Restaurant</div>
+
+    <div style="margin-top: 12px;">
+      <div style="font-family: 'Great Vibes', cursive; font-size: 32px; color: #d67c5e; line-height: 1;">
+        <span lang-el>Η γνώμη σας μετράει</span>
+        <span lang-en>Your Opinion Matters</span>
+        <span lang-de>Ihre Meinung Zählt</span>
+        <span lang-fr>Votre Avis Compte</span>
+        <span lang-it>La Tua Opinione Conta</span>
+      </div>
+    </div>
+
+    <!-- Language Selector -->
+    <div class="lang-segmented-control">
+      <div class="lang-slider"></div>
+      <button class="lang-segment-btn" onclick="changeLanguage('el')">🇬🇷 EL</button>
+      <button class="lang-segment-btn" onclick="changeLanguage('en')">🇬🇧 EN</button>
+      <button class="lang-segment-btn" onclick="changeLanguage('de')">🇩🇪 DE</button>
+      <button class="lang-segment-btn" onclick="changeLanguage('fr')">🇫🇷 FR</button>
+      <button class="lang-segment-btn" onclick="changeLanguage('it')">🇮🇹 IT</button>
+    </div>
+  </div>
+
+  <!-- FLOATING CONTROLS -->
+  <button class="theme-toggle-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">
+    <i class="fa-solid fa-moon"></i>
+  </button>
+
+  <a href="index.html" class="back-menu-btn">
+    <i class="fa-solid fa-utensils"></i>
+    <span lang-el>Μενού</span>
+    <span lang-en>Menu</span>
+    <span lang-de>Menü</span>
+    <span lang-fr>Menu</span>
+    <span lang-it>Menu</span>
+  </a>
+
+  <!-- FEEDBACK CONTAINER -->
+  <div class="feedback-container">
+
+    <form id="feedbackForm" onsubmit="handleFormSubmit(event)">
+      <!-- STEP 1: OVERALL RATING -->
+      <div class="feedback-card">
+        <div class="step-title">
+          <span lang-el>Πώς ήταν η εμπειρία σας σήμερα;</span>
+          <span lang-en>How was your experience today?</span>
+          <span lang-de>Wie war Ihr Erlebnis heute?</span>
+          <span lang-fr>Comment était votre expérience aujourd'hui?</span>
+          <span lang-it>Com'è stata la tua esperienza oggi?</span>
+        </div>
+        <div class="step-subtitle">
+          <span lang-el>Επιλέξτε τη συνολική βαθμολογία σας</span>
+          <span lang-en>Select your overall rating</span>
+          <span lang-de>Wählen Sie Ihre Gesamtbewertung</span>
+          <span lang-fr>Sélectionnez votre note globale</span>
+          <span lang-it>Seleziona la tua valutazione complessiva</span>
+        </div>
+
+        <div class="star-rating-wrap" id="overallStars">
+          <i class="fa-solid fa-star" data-val="1" onclick="setOverallRating(1)"></i>
+          <i class="fa-solid fa-star" data-val="2" onclick="setOverallRating(2)"></i>
+          <i class="fa-solid fa-star" data-val="3" onclick="setOverallRating(3)"></i>
+          <i class="fa-solid fa-star" data-val="4" onclick="setOverallRating(4)"></i>
+          <i class="fa-solid fa-star" data-val="5" onclick="setOverallRating(5)"></i>
+        </div>
+
+        <div class="emoji-reaction-box" id="emojiReaction">✨</div>
+        <div class="reaction-label" id="reactionLabel">
+          <span lang-el>Πατήστε τα αστέρια</span>
+          <span lang-en>Tap the stars</span>
+          <span lang-de>Tippen Sie auf die Sterne</span>
+          <span lang-fr>Appuyez sur les étoiles</span>
+          <span lang-it>Tocca le stelle</span>
+        </div>
+      </div>
+
+      <!-- STEP 2: CATEGORY BREAKDOWN -->
+      <div class="feedback-card">
+        <div class="step-title">
+          <span lang-el>Αξιολογήστε τις υπηρεσίες μας</span>
+          <span lang-en>Rate our specific services</span>
+          <span lang-de>Bewerten Sie unsere Services</span>
+          <span lang-fr>Évaluez nos services</span>
+          <span lang-it>Valuta i nostri servizi</span>
+        </div>
+
+        <!-- Food -->
+        <div class="cat-rating-row">
+          <div class="cat-rating-label">
+            <i class="fa-solid fa-burger"></i>
+            <span lang-el>Φαγητό &amp; Γεύση</span>
+            <span lang-en>Food &amp; Taste</span>
+            <span lang-de>Essen &amp; Geschmack</span>
+            <span lang-fr>Cuisine &amp; Saveurs</span>
+            <span lang-it>Cibo &amp; Gusto</span>
+          </div>
+          <div class="mini-stars" data-cat="food">
+            <i class="fa-solid fa-star" onclick="setCatRating('food', 1)"></i>
+            <i class="fa-solid fa-star" onclick="setCatRating('food', 2)"></i>
+            <i class="fa-solid fa-star" onclick="setCatRating('food', 3)"></i>
+            <i class="fa-solid fa-star" onclick="setCatRating('food', 4)"></i>
+            <i class="fa-solid fa-star" onclick="setCatRating('food', 5)"></i>
+          </div>
+        </div>
+
+        <!-- Drinks -->
+        <div class="cat-rating-row">
+          <div class="cat-rating-label">
+            <i class="fa-solid fa-cocktail"></i>
+            <span lang-el>Cocktails &amp; Ποτά</span>
+            <span lang-en>Cocktails &amp; Drinks</span>
+            <span lang-de>Cocktails &amp; Getränke</span>
+            <span lang-fr>Cocktails &amp; Boissons</span>
+            <span lang-it>Cocktail &amp; Bevande</span>
+          </div>
+          <div class="mini-stars" data-cat="drinks">
+            <i class="fa-solid fa-star" onclick="setCatRating('drinks', 1)"></i>
+            <i class="fa-solid fa-star" onclick="setCatRating('drinks', 2)"></i>
+            <i class="fa-solid fa-star" onclick="setCatRating('drinks', 3)"></i>
+            <i class="fa-solid fa-star" onclick="setCatRating('drinks', 4)"></i>
+            <i class="fa-solid fa-star" onclick="setCatRating('drinks', 5)"></i>
+          </div>
+        </div>
+
+        <!-- Service -->
+        <div class="cat-rating-row">
+          <div class="cat-rating-label">
+            <i class="fa-solid fa-bolt"></i>
+            <span lang-el>Εξυπηρέτηση &amp; Ταχύτητα</span>
+            <span lang-en>Service &amp; Hospitality</span>
+            <span lang-de>Service &amp; Schnelligkeit</span>
+            <span lang-fr>Service &amp; Rapidité</span>
+            <span lang-it>Servizio &amp; Ospitalità</span>
+          </div>
+          <div class="mini-stars" data-cat="service">
+            <i class="fa-solid fa-star" onclick="setCatRating('service', 1)"></i>
+            <i class="fa-solid fa-star" onclick="setCatRating('service', 2)"></i>
+            <i class="fa-solid fa-star" onclick="setCatRating('service', 3)"></i>
+            <i class="fa-solid fa-star" onclick="setCatRating('service', 4)"></i>
+            <i class="fa-solid fa-star" onclick="setCatRating('service', 5)"></i>
+          </div>
+        </div>
+
+        <!-- Atmosphere -->
+        <div class="cat-rating-row">
+          <div class="cat-rating-label">
+            <i class="fa-solid fa-umbrella-beach"></i>
+            <span lang-el>Ατμόσφαιρα &amp; Μουσική</span>
+            <span lang-en>Atmosphere &amp; Vibe</span>
+            <span lang-de>Atmosphäre &amp; Musik</span>
+            <span lang-fr>Ambiance &amp; Musique</span>
+            <span lang-it>Atmosfera &amp; Musica</span>
+          </div>
+          <div class="mini-stars" data-cat="vibe">
+            <i class="fa-solid fa-star" onclick="setCatRating('vibe', 1)"></i>
+            <i class="fa-solid fa-star" onclick="setCatRating('vibe', 2)"></i>
+            <i class="fa-solid fa-star" onclick="setCatRating('vibe', 3)"></i>
+            <i class="fa-solid fa-star" onclick="setCatRating('vibe', 4)"></i>
+            <i class="fa-solid fa-star" onclick="setCatRating('vibe', 5)"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: HIGHLIGHT CHIPS -->
+      <div class="feedback-card">
+        <div class="step-title">
+          <span lang-el>Τι σας άρεσε περισσότερο;</span>
+          <span lang-en>What did you enjoy the most?</span>
+          <span lang-de>Was hat Ihnen am besten gefallen?</span>
+          <span lang-fr>Qu'avez-vous le plus apprécié?</span>
+          <span lang-it>Cosa ti è piaciuto di più?</span>
+        </div>
+
+        <div class="chips-grid">
+          <div class="choice-chip" onclick="toggleChip(this)">🍔 Smashed Burgers</div>
+          <div class="choice-chip" onclick="toggleChip(this)">🍕 Roman Pinsas</div>
+          <div class="choice-chip" onclick="toggleChip(this)">🍹 Signature Cocktails</div>
+          <div class="choice-chip" onclick="toggleChip(this)">☕ Vescovi Espresso</div>
+          <div class="choice-chip" onclick="toggleChip(this)">💨 Hookah Hermanos</div>
+          <div class="choice-chip" onclick="toggleChip(this)">🎵 Sunset Music Vibe</div>
+          <div class="choice-chip" onclick="toggleChip(this)">🏖️ Beach &amp; Sunbeds</div>
+          <div class="choice-chip" onclick="toggleChip(this)">😊 Friendly Staff</div>
+        </div>
+      </div>
+
+      <!-- STEP 4: MANDATORY CONTACT & CONSENT -->
+      <div class="feedback-card">
+        <div class="step-title">
+          <span lang-el>Στοιχεία Επικοινωνίας</span>
+          <span lang-en>Contact Information</span>
+          <span lang-de>Kontaktinformationen</span>
+          <span lang-fr>Coordonnées</span>
+          <span lang-it>Informazioni di Contatto</span>
+        </div>
+
+        <div class="field-label">
+          <i class="fa-solid fa-user"></i>
+          <span lang-el>Ονοματεπώνυμο</span>
+          <span lang-en>Full Name</span>
+          <span lang-de>Vollständiger Name</span>
+          <span lang-fr>Nom Complet</span>
+          <span lang-it>Nome Completo</span>
+          <span class="req-star">*</span>
+        </div>
+        <input type="text" class="input-field" id="nameInput" required placeholder="π.χ. Γιώργος Παπαδόπουλος / John Doe">
+
+        <div class="field-label">
+          <i class="fa-solid fa-envelope"></i>
+          <span lang-el>Διεύθυνση Email</span>
+          <span lang-en>Email Address</span>
+          <span lang-de>E-Mail-Adresse</span>
+          <span lang-fr>Adresse Email</span>
+          <span lang-it>Indirizzo Email</span>
+          <span class="req-star">*</span>
+        </div>
+        <input type="email" class="input-field" id="contactInput" required placeholder="your.name@example.com">
+
+        <div class="field-label">
+          <i class="fa-solid fa-comment-dots"></i>
+          <span lang-el>Σχόλια &amp; Προτάσεις</span>
+          <span lang-en>Comments &amp; Feedback</span>
+          <span lang-de>Kommentare &amp; Feedback</span>
+          <span lang-fr>Commentaires &amp; Suggestions</span>
+          <span lang-it>Commenti &amp; Suggerimenti</span>
+        </div>
+        <textarea class="feedback-textarea" id="commentInput" placeholder="Πείτε μας περισσότερες λεπτομέρειες για την επίσκεψή σας... / Tell us more about your visit..."></textarea>
+
+        <!-- MANDATORY CONSENT CHECKBOX -->
+        <div class="consent-box">
+          <input type="checkbox" id="consentCheckbox" class="consent-checkbox" required>
+          <label for="consentCheckbox" class="consent-label">
+            <span lang-el>Συμφωνώ με την αποθήκευση και επεξεργασία των στοιχείων μου από το Saloon Beachbar για την αξιολόγηση της εμπειρίας μου.</span>
+            <span lang-en>I consent to Saloon Beachbar storing and processing my feedback and contact info for review evaluation.</span>
+            <span lang-de>Ich stimme zu, dass Saloon Beachbar meine Daten zur Auswertung meines Feedbacks speichert.</span>
+            <span lang-fr>J'accepte que Saloon Beachbar traite mes données για την αξιολόγηση της εμπειρίας μου.</span>
+            <span lang-it>Acconsento al trattamento dei miei dati da parte di Saloon Beachbar per la valutazione.</span>
+          </label>
+        </div>
+
+        <button type="submit" class="submit-btn">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span lang-el>Υποβολή Αξιολόγησης</span>
+          <span lang-en>Submit Feedback</span>
+          <span lang-de>Bewertung Absenden</span>
+          <span lang-fr>Envoyer l'Avis</span>
+          <span lang-it>Invia Valutazione</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- SUCCESS RESULT CARD -->
+    <div class="feedback-card" id="resultCard" style="display: none;">
+      <div style="text-align: center;">
+        <div style="font-size: 50px; margin-bottom: 10px;" id="resultEmoji">🎉</div>
+        <div class="step-title" id="resultTitle">
+          <span lang-el>Σας ευχαριστούμε θερμά!</span>
+          <span lang-en>Thank you so much!</span>
+          <span lang-de>Vielen Herzlichen Dank!</span>
+          <span lang-fr>Merci mille fois!</span>
+          <span lang-it>Grazie di cuore!</span>
+        </div>
+        <div class="step-subtitle" id="resultMessage" style="margin-bottom: 15px;">
+          <span lang-el>Η αξιολόγησή σας καταχωρήθηκε με επιτυχία! Μας βοηθά να γινόμαστε καλύτεροι κάθε μέρα.</span>
+          <span lang-en>Your feedback has been successfully recorded! It helps us refine every Saloon moment.</span>
+          <span lang-de>Ihre Bewertung wurde erfolgreich gespeichert! Sie hilft uns jeden Tag besser zu werden.</span>
+          <span lang-fr>Votre avis a été enregistré avec succès! Cela nous aide à nous améliorer chaque jour.</span>
+          <span lang-it>La tua recensione è stata registrata con successo! Ci aiuta a migliorare ogni giorno.</span>
+        </div>
+
+        <!-- HIGH RATING (4-5 STARS) GOOGLE REDIRECT BOX -->
+        <div class="google-redirect-card" id="googleCard" style="display: none;">
+          <div style="font-family: 'Literata', serif; font-size: 17px; font-weight: 700; color: var(--br);">
+            ⭐⭐⭐⭐⭐ <span lang-el>Δώστε μας 5 Αστέρια στο Google!</span>
+            <span lang-en>Give us 5 Stars on Google!</span>
+            <span lang-de>Geben Sie uns 5 Sterne auf Google!</span>
+            <span lang-fr>Donnez-nous 5 étoiles sur Google!</span>
+            <span lang-it>Dacci 5 stelle su Google!</span>
+          </div>
+          <div style="font-size: 13px; color: var(--muted); margin-top: 6px;">
+            <span lang-el>Πατώντας το παρακάτω κουμπί, ανοίγει απευθείας η φόρμα αξιολόγησης Google με 5 αστέρια!</span>
+            <span lang-en>Tapping the button below opens the Google Maps 5-Star review dialog directly!</span>
+            <span lang-de>Beim Tippen öffnet sich direkt das Google 5-Sterne-Bewertungsfenster!</span>
+            <span lang-fr>En appuyant ci-dessous, la boîte d'avis Google 5 étoiles s'ouvre directement!</span>
+            <span lang-it>Toccando il pulsante si apre direttamente la finestra di recensione a 5 stelle!</span>
+          </div>
+          <a href="https://search.google.com/local/writereview?placeid=ChIJy5S_vIv7vRQRO72JRXL5PGk" target="_blank" id="googleReviewBtn" class="google-btn" onclick="copyAndRedirectGoogle(event)">
+            <i class="fa-brands fa-google"></i>
+            <span lang-el>Άνοιγμα 5★ Google Review</span>
+            <span lang-en>Open 5★ Google Review</span>
+            <span lang-de>5★ Google Review Öffnen</span>
+            <span lang-fr>Ouvrir l'avis Google 5★</span>
+            <span lang-it>Apri recensione 5★ Google</span>
+          </a>
+        </div>
+
+        <a href="index.html" class="submit-btn" style="text-decoration: none; margin-top: 25px;">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span lang-el>Επιστροφή στο Μενού</span>
+          <span lang-en>Back to Menu</span>
+          <span lang-de>Zurück zum Menü</span>
+          <span lang-fr>Retour au Menu</span>
+          <span lang-it>Torna al Menu</span>
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    var currentRating = 0;
+    var categoryRatings = { food: 0, drinks: 0, service: 0, vibe: 0 };
+
+    // Supabase Initialization Config
+    var SUPABASE_URL = localStorage.getItem('saloon_supabase_url') || 'https://bpiqqkbdbvatnlfbhytl.supabase.co';
+    var SUPABASE_KEY = localStorage.getItem('saloon_supabase_key') || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJwaXFxa2JkYnZhdG5sZmJoeXRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc0MzM5MzgsImV4cCI6MjEwMzAwOTkzOH0.q4lVhq7D6vOxPY-l9yDB8HjxcE7iVt0JpE9ustCitow';
+    var supabaseClient = null;
+
+    if (SUPABASE_URL && SUPABASE_KEY && window.supabase) {
+      try {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      } catch (err) {
+        console.warn('Supabase client error:', err);
+      }
+    }
+
+    function detectAndApplyTheme() {
+      var savedTheme = localStorage.getItem('saloon_theme');
+      var icon = document.querySelector('#theme-toggle i');
+      if (savedTheme === 'dark') {
+        document.body.classList.add('theme-dark');
+        if (icon) icon.className = 'fa-solid fa-sun';
+      } else {
+        document.body.classList.remove('theme-dark');
+        if (icon) icon.className = 'fa-solid fa-moon';
+      }
+    }
+
+    function toggleTheme() {
+      vibrate();
+      var isDark = document.body.classList.toggle('theme-dark');
+      localStorage.setItem('saloon_theme', isDark ? 'dark' : 'light');
+      var icon = document.querySelector('#theme-toggle i');
+      if (icon) icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    }
+
+    function changeLanguage(lang) {
+      vibrate();
+      document.body.setAttribute('data-lang', lang);
+      localStorage.setItem('preferred_lang', lang);
+    }
+
+    function vibrate() {
+      if (navigator.vibrate) navigator.vibrate(15);
+    }
+
+    function setOverallRating(rating) {
+      vibrate();
+      currentRating = rating;
+      var stars = document.querySelectorAll('#overallStars i');
+      stars.forEach(function(s, index) {
+        if (index < rating) {
+          s.classList.add('active');
+        } else {
+          s.classList.remove('active');
+        }
+      });
+
+      var emojiBox = document.getElementById('emojiReaction');
+      var labelBox = document.getElementById('reactionLabel');
+      var lang = document.body.getAttribute('data-lang') || 'el';
+
+      var reactions = {
+        1: { emoji: '😡', el: 'Χρειάζεται βελτίωση', en: 'Needs Improvement', de: 'Verbesserungswürdig', fr: 'À améliorer', it: 'Da migliorare' },
+        2: { emoji: '🙁', el: 'Μέτρια', en: 'Fair', de: 'Mäßig', fr: 'Moyen', it: 'Discreto' },
+        3: { emoji: '🙂', el: 'Καλά', en: 'Good', de: 'Gut', fr: 'Bien', it: 'Buono' },
+        4: { emoji: '😊', el: 'Πολύ Καλά!', en: 'Great!', de: 'Sehr Gut!', fr: 'Super!', it: 'Molto Buono!' },
+        5: { emoji: '🤩', el: 'Φανταστικά!', en: 'Outstanding!', de: 'Hervorragend!', fr: 'Fantastique!', it: 'Eccezionale!' }
+      };
+
+      if (reactions[rating]) {
+        emojiBox.innerText = reactions[rating].emoji;
+        labelBox.innerText = reactions[rating][lang] || reactions[rating]['en'];
+      }
+    }
+
+    function setCatRating(cat, val) {
+      vibrate();
+      categoryRatings[cat] = val;
+      var row = document.querySelector('.mini-stars[data-cat="' + cat + '"]');
+      if (!row) return;
+      var stars = row.querySelectorAll('i');
+      stars.forEach(function(s, idx) {
+        if (idx < val) s.classList.add('active');
+        else s.classList.remove('active');
+      });
+    }
+
+    function toggleChip(el) {
+      vibrate();
+      el.classList.toggle('selected');
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      vibrate();
+
+      if (currentRating === 0) {
+        alert('Παρακαλούμε επιλέξτε μια βαθμολογία με αστέρια / Please select a star rating!');
+        return;
+      }
+
+      var nameVal = document.getElementById('nameInput').value.trim();
+      var emailVal = document.getElementById('contactInput').value.trim();
+      var consentVal = document.getElementById('consentCheckbox').checked;
+
+      if (!nameVal || !emailVal || !consentVal) {
+        alert('Παρακαλούμε συμπληρώστε όλα τα υποχρεωτικά πεδία / Please fill in all required fields!');
+        return;
+      }
+
+      var selectedChips = Array.from(document.querySelectorAll('.choice-chip.selected')).map(c => c.innerText.trim());
+
+      var payload = {
+        id: 'fb_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+        created_at: new Date().toISOString(),
+        overall_rating: currentRating,
+        food_rating: categoryRatings.food,
+        drinks_rating: categoryRatings.drinks,
+        service_rating: categoryRatings.service,
+        vibe_rating: categoryRatings.vibe,
+        highlights: selectedChips,
+        customer_name: nameVal,
+        customer_email: emailVal,
+        comment: document.getElementById('commentInput').value.trim(),
+        consent_given: consentVal
+      };
+
+      // 1. Save to LocalStorage Backup
+      var existingData = JSON.parse(localStorage.getItem('saloon_all_feedback') || '[]');
+      existingData.unshift(payload);
+      localStorage.setItem('saloon_all_feedback', JSON.stringify(existingData));
+
+      // 2. Push to Supabase if configured
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('feedback').insert([payload]);
+        } catch (err) {
+          console.warn('Supabase push error:', err);
+        }
+      }
+
+      // UI Result Transition
+      var form = document.getElementById('feedbackForm');
+      var resultCard = document.getElementById('resultCard');
+      var googleCard = document.getElementById('googleCard');
+
+      form.style.display = 'none';
+      resultCard.style.display = 'block';
+
+      if (currentRating === 5) {
+        googleCard.style.display = 'block';
+        document.getElementById('resultEmoji').innerText = '🌟';
+      } else {
+        googleCard.style.display = 'none';
+        document.getElementById('resultEmoji').innerText = '💌';
+      }
+
+      window.scrollTo({ top: 120, behavior: 'smooth' });
+    }
+
+    function copyAndRedirectGoogle(e) {
+      var comment = document.getElementById('commentInput').value.trim();
+      if (comment && navigator.clipboard) {
+        navigator.clipboard.writeText(comment).catch(function(err){});
+      }
+    }
+
+    // Initialize on page load
+    (function init() {
+      detectAndApplyTheme();
+      var savedLang = localStorage.getItem('preferred_lang') || 'el';
+      document.body.setAttribute('data-lang', savedLang);
+    })();
+  </script>
+</body>
+
+</html>

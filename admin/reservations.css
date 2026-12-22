@@ -1,0 +1,81 @@
+#pending-count { border-radius:20px; background:#983f20; color:white; padding:1px 7px; font-size:.8rem }
+.booking-filters, .booking-actions, .mail-summary, .booking-meta { display:flex; flex-wrap:wrap; align-items:center; gap:10px }
+.booking-filters { align-items:flex-end; padding:16px 0; border-block:1px solid var(--dark-sand) }
+.booking-filters label { font-size:.8rem; font-weight:600; color:var(--muted); min-width:0 }
+.booking-filters :is(.input,.select) { background:#fff; margin-top:5px; font-size:1rem; min-width:0; width:100% }
+.booking-filters :is(.btn,.input,.select), .booking-actions .btn { min-height:44px }
+#booking-info { margin:20px 0; font-size:.85rem; color:var(--muted); line-height:1.55 }
+.booking-card {
+  background:#fffcf7;
+  border:1px solid var(--dark-sand);
+  margin-bottom:16px;
+  padding:22px;
+  border-radius:16px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);
+  gap:20px;
+  align-items:start;
+  font-size:.94rem;
+  line-height:1.55;
+  overflow-wrap:anywhere;
+}
+.booking-card h2 { font-size:1.8rem; margin:.6rem 0 }
+.booking-card a { color:var(--br); display:block; width:fit-content; text-underline-offset:3px }
+.booking-note { margin-top:.5rem; white-space:pre-wrap; color:var(--muted) }
+.booking-meta, .mail-summary { font-size:.78rem; color:var(--muted); gap:8px 18px }
+.booking-meta span { font-weight:600; border-radius:18px; padding:3px 12px; color:#7e391c; background:#f7e6d4 }
+.mail-summary { grid-column:1/-1; border-top:1px solid var(--sand); padding-top:12px }
+.attention { color:var(--danger); font-weight:700 }
+.booking-actions { justify-content:flex-end }
+.booking-actions small { width:100%; text-align:right; color:var(--muted) }
+#decision-dialog { margin:auto; width:min(440px,92%); border:none; border-radius:18px; padding:26px; background:var(--cream); color:var(--dark) }
+#decision-dialog::backdrop { background:#22150999 }
+#decision-dialog p { margin:15px 0; overflow-wrap:anywhere; line-height:1.5 }
+#decision-guest { font-weight:600 }
+#decision-detail { color:var(--muted) }
+#decision-dialog .booking-actions { margin-top:24px }
+#booking-pages { text-align:center }
+#booking-page { padding:0 12px }
+@media (max-width:900px) {
+  .booking-card { grid-template-columns:1fr 1fr }
+  .booking-actions { grid-column:1/-1; justify-content:flex-start }
+  .booking-actions small { text-align:left }
+}
+@media (max-width:620px) {
+  .booking-card { grid-template-columns:minmax(0,1fr); padding:16px; gap:14px }
+  .booking-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .booking-filters :is(.input,.select) { padding-inline:6px }
+  .booking-filters .btn { justify-content:center }
+  .booking-actions .btn { padding-inline:13px }
+  #tab-reservations .panel-header { gap:10px }
+}
+
+/* Keep the menu editor intact while giving bookings the full work area. */
+#adminApp:has(#tab-reservations.active) :is(#phoneFloat,#liveDock) {display:none}
+@media(min-width:1100px) {
+  #adminApp:not(.stock-only) .workspace-shell:has(#tab-reservations.active) {
+    grid-template-columns:clamp(164px,12vw,198px) minmax(0,1fr);
+  }
+  #adminApp .tabs-bar button {gap:7px; padding-inline:8px; flex-wrap:wrap}
+}
+#pending-count {background:var(--accent); margin-left:auto}
+[aria-current] #pending-count {background:var(--cream); color:var(--br)}
+.booking-card h2,#decision-title {font:500 1.55rem/1.2 Literata,Georgia,serif;color:var(--br)}
+.booking-customer {flex:1 1 220px;grid-column:1/-1}
+.booking-filters label {max-width:100%}
+.booking-filters input {box-sizing:border-box}
+#booking-pages {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+@media(max-width:1099px) {
+  #adminApp .tabs-bar {grid-template-columns:repeat(7,minmax(0,1fr))}
+  #adminApp .tabs-bar button {position:relative;flex-direction:column;min-width:0;font-size:13px}
+  #pending-count {position:absolute;top:0;right:4px}
+}
+@media(max-width:760px) {
+  #adminApp .tabs-bar {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:410px) {
+  #adminApp .tabs-bar {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:360px) {
+  .booking-filters {grid-template-columns:minmax(0,1fr)}
+}

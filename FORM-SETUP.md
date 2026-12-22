@@ -1,394 +1,58 @@
-# 📧 FREE FORM SUBMISSION SERVICES - Setup Guide
-
-## Your form is already built and ready to connect!
-
-The reservation form in your website is complete and currently saves data to the browser's local storage. Now you just need to connect it to a free service to receive emails when someone books.
-
----
-
-## 🌟 BEST FREE OPTIONS (RECOMMENDED)
-
-### Option 1: Formspree (EASIEST & BEST) ⭐
-
-**Why Formspree?**
-- ✅ **100% FREE** for 50 submissions/month (more than enough to start)
-- ✅ **5-minute setup** - Just one line of code
-- ✅ **Instant email notifications**
-- ✅ **No account needed initially**
-- ✅ **Works perfectly with your form**
-
-**Setup Instructions:**
-
-1. **Go to Formspree:**
-   - Visit: https://formspree.io
-   - Click "Get Started Free"
-   - Sign up with email (free account)
-
-2. **Create New Form:**
-   - Click "+ New Form"
-   - Name it: "Saloon Reservations"
-   - You'll get a form endpoint like: `https://formspree.io/f/xyzabc123`
-
-3. **Update Your Website:**
-   Open `index.html` and find this line (around line 729):
-   ```javascript
-   document.getElementById('reservationForm').addEventListener('submit', function(e) {
-   ```
-
-   Replace the entire form submission section with:
-   ```javascript
-   document.getElementById('reservationForm').addEventListener('submit', async function(e) {
-       e.preventDefault();
-       
-       const formData = new FormData(this);
-       const submitBtn = this.querySelector('.submit-btn');
-       const successMsg = document.getElementById('successMessage');
-       
-       // Disable button during submission
-       submitBtn.disabled = true;
-       submitBtn.textContent = 'Sending...';
-       
-       try {
-           const response = await fetch('https://formspree.io/f/YOUR_FORM_ID', {
-               method: 'POST',
-               body: formData,
-               headers: {
-                   'Accept': 'application/json'
-               }
-           });
-           
-           if (response.ok) {
-               successMsg.classList.add('show');
-               this.reset();
-               
-               setTimeout(() => {
-                   successMsg.classList.remove('show');
-               }, 5000);
-           } else {
-               alert('There was a problem submitting your reservation. Please try again or contact us directly.');
-           }
-       } catch (error) {
-           alert('There was a problem submitting your reservation. Please try again or contact us directly.');
-       }
-       
-       // Re-enable button
-       submitBtn.disabled = false;
-       submitBtn.textContent = 'Confirm Reservation';
-   });
-   ```
-
-4. **Replace YOUR_FORM_ID:**
-   - Change `YOUR_FORM_ID` to your actual Formspree form ID
-   - Example: `https://formspree.io/f/xyzabc123`
-
-5. **Test It!**
-   - Open your website
-   - Fill out the reservation form
-   - Submit
-   - Check your email inbox
-
-**Done! You'll now receive an email for every reservation! 📧**
-
----
-
-### Option 2: Web3Forms (GREAT ALTERNATIVE) ⭐
-
-**Why Web3Forms?**
-- ✅ **Completely FREE** - unlimited submissions
-- ✅ **No account needed**
-- ✅ **Just your email address**
-- ✅ **Instant setup**
-
-**Setup Instructions:**
-
-1. **Get Access Key:**
-   - Visit: https://web3forms.com
-   - Enter your email address
-   - Click "Create Access Key"
-   - You'll get a key like: `abc123-xyz456-def789`
-
-2. **Update Your Form:**
-   In `index.html`, find the `<form>` tag (around line 384) and add this hidden field right after the opening tag:
-   ```html
-   <form class="reservation-form" id="reservationForm">
-       <input type="hidden" name="access_key" value="YOUR_ACCESS_KEY_HERE">
-       <!-- rest of form... -->
-   ```
-
-3. **Update JavaScript:**
-   Replace the form submission code with:
-   ```javascript
-   document.getElementById('reservationForm').addEventListener('submit', async function(e) {
-       e.preventDefault();
-       
-       const formData = new FormData(this);
-       const submitBtn = this.querySelector('.submit-btn');
-       const successMsg = document.getElementById('successMessage');
-       
-       submitBtn.disabled = true;
-       submitBtn.textContent = 'Sending...';
-       
-       try {
-           const response = await fetch('https://api.web3forms.com/submit', {
-               method: 'POST',
-               body: formData
-           });
-           
-           const data = await response.json();
-           
-           if (data.success) {
-               successMsg.classList.add('show');
-               this.reset();
-               
-               setTimeout(() => {
-                   successMsg.classList.remove('show');
-               }, 5000);
-           } else {
-               alert('Error: ' + data.message);
-           }
-       } catch (error) {
-           alert('There was a problem submitting your reservation.');
-       }
-       
-       submitBtn.disabled = false;
-       submitBtn.textContent = 'Confirm Reservation';
-   });
-   ```
-
-4. **Replace YOUR_ACCESS_KEY_HERE** with your actual access key
-
-**Done! You'll receive emails at the address you provided! 📧**
-
----
-
-### Option 3: EmailJS (MORE FEATURES) 
-
-**Why EmailJS?**
-- ✅ **FREE** for 200 emails/month
-- ✅ **Custom email templates**
-- ✅ **Multiple email services** (Gmail, Outlook, etc.)
-
-**Setup Instructions:**
-
-1. **Create Account:**
-   - Visit: https://www.emailjs.com
-   - Sign up (free)
-
-2. **Connect Email Service:**
-   - Add Email Service (Gmail recommended)
-   - Follow their connection wizard
-
-3. **Create Email Template:**
-   - Create a template for reservation notifications
-   - Use variables: `{{firstName}}`, `{{email}}`, `{{date}}`, etc.
-
-4. **Get Service ID & Template ID:**
-   - Note your Service ID
-   - Note your Template ID
-
-5. **Add EmailJS Script to HTML:**
-   Add before closing `</head>` tag:
-   ```html
-   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-   <script>
-       emailjs.init("YOUR_PUBLIC_KEY");
-   </script>
-   ```
-
-6. **Update Form Submission:**
-   ```javascript
-   document.getElementById('reservationForm').addEventListener('submit', function(e) {
-       e.preventDefault();
-       
-       const submitBtn = this.querySelector('.submit-btn');
-       const successMsg = document.getElementById('successMessage');
-       
-       submitBtn.disabled = true;
-       submitBtn.textContent = 'Sending...';
-       
-       emailjs.sendForm('YOUR_SERVICE_ID', 'YOUR_TEMPLATE_ID', this)
-           .then(function() {
-               successMsg.classList.add('show');
-               document.getElementById('reservationForm').reset();
-               
-               setTimeout(() => {
-                   successMsg.classList.remove('show');
-               }, 5000);
-               
-               submitBtn.disabled = false;
-               submitBtn.textContent = 'Confirm Reservation';
-           }, function(error) {
-               alert('Failed to send reservation: ' + error.text);
-               submitBtn.disabled = false;
-               submitBtn.textContent = 'Confirm Reservation';
-           });
-   });
-   ```
-
----
-
-## 📊 COMPARISON TABLE
-
-| Service | Free Limit | Setup Time | Best For |
-|---------|-----------|------------|----------|
-| **Formspree** ⭐ | 50/month | 5 min | Easiest setup |
-| **Web3Forms** ⭐ | Unlimited | 3 min | Simplest option |
-| **EmailJS** | 200/month | 15 min | Custom templates |
-
----
-
-## 🎯 MY RECOMMENDATION
-
-**Start with Formspree or Web3Forms**
-
-For a beach bar starting out:
-- **50 reservations/month** is plenty to begin with
-- **Both are super easy** to set up
-- **Both are reliable** and professional
-
-**If you get more than 50 bookings/month:**
-- Upgrade Formspree to paid ($10/month for unlimited)
-- Or use Web3Forms (always free)
-- Or collect phone numbers and confirm via WhatsApp
-
----
-
-## 📧 EMAIL CUSTOMIZATION
-
-### Make Your Notification Emails Look Professional
-
-**For Formspree:**
-1. Go to your form settings
-2. Under "Notifications" customize:
-   - Subject line: "New Reservation at Saloon"
-   - Reply-to: Customer's email
-   - Include all form fields
-
-**For Web3Forms:**
-Add these hidden fields to customize:
-```html
-<input type="hidden" name="subject" value="New Reservation at Saloon Beach Bar">
-<input type="hidden" name="from_name" value="Saloon Website">
-```
-
----
-
-## 🔔 GETTING NOTIFICATIONS
-
-### Email
-All services send to your email automatically.
-
-### WhatsApp/SMS (Advanced)
-Later you can integrate:
-- **Twilio** - Send SMS notifications
-- **Zapier** - Connect form to WhatsApp Business
-
----
-
-## 🧪 TESTING YOUR FORM
-
-**Before going live:**
-
-1. **Fill out a test reservation**
-   - Use your own email
-   - Submit the form
-
-2. **Check your inbox**
-   - Should receive email within seconds
-   - Check spam folder if not there
-
-3. **Verify all data appears**
-   - Name, email, phone
-   - Date, time, guests
-   - Special requests
-
-4. **Delete test submission**
-   - Keep your records clean
-
----
-
-## 💾 DATA BACKUP
-
-**Current Setup:**
-Your form currently saves to browser localStorage as backup.
-
-**Production Setup:**
-Once connected to a service:
-- All submissions go to your email
-- You can forward to Google Sheets (using Zapier/IFTTT)
-- Keep emails organized in a folder
-
----
-
-## 🚀 COMPLETE SETUP STEPS
-
-1. **Choose service** (Formspree recommended)
-2. **Get API key/endpoint** (3 minutes)
-3. **Update index.html** (5 minutes)
-4. **Test form** (2 minutes)
-5. **Go live!** ✨
-
-**Total time: 10 minutes**
-
----
-
-## ❓ TROUBLESHOOTING
-
-**Form doesn't submit:**
-- Check browser console for errors (F12)
-- Verify API key/endpoint is correct
-- Check internet connection
-
-**Not receiving emails:**
-- Check spam/junk folder
-- Verify email address in service settings
-- Add service email to contacts
-
-**Form submits but no email:**
-- Check service dashboard for errors
-- Verify form endpoint URL
-- Test with different browser
-
----
-
-## 📱 NEXT STEPS AFTER SETUP
-
-1. **Set up auto-reply** (optional)
-   - Formspree/EmailJS support auto-responses
-   - Send confirmation to customer
-
-2. **Create email template** for replies
-   ```
-   Hi [Name],
-   
-   Thank you for your reservation at Saloon!
-   
-   CONFIRMED:
-   • Date: [Date]
-   • Time: [Time]
-   • Guests: [Number]
-   
-   We look forward to welcoming you to paradise.
-   
-   See you at sunset,
-   Saloon Beach Bar
-   ```
-
-3. **Track reservations**
-   - Keep emails in folder
-   - Or export to spreadsheet weekly
-
----
-
-## 🎉 YOU'RE READY!
-
-Pick a service above, follow the 5-minute setup, and your reservation system will be live!
-
-**Questions?**
-- Formspree docs: https://help.formspree.io
-- Web3Forms docs: https://docs.web3forms.com
-- EmailJS docs: https://www.emailjs.com/docs
-
----
-
-**Form is ready. Pick a service. 10 minutes to live! 🚀**
+# Saloon reservations
+
+## What runs where
+
+Guests use the website at `saloonbeachbar.com`. Staff use `https://saloonbeachbar.com/admin/` with their existing Supabase email and password. Menu editing, price changes, combinations, translations and settings are in the same dashboard. The menu project remains responsible for displaying the menu and hosting its own images.
+
+The website submits JSON to `/api/reservations`. A Netlify Function validates the request and saves it to the existing Supabase project. Booking data and mail jobs are inserted in one database transaction. There is no Web3Forms fallback.
+
+## Supabase setup
+
+The configured project reference is **sxurflrazvrjvuswlavs**. Compare it with the dashboard project URL before running SQL. The matching local files do not establish which migrations have run online. Export the database and separately copy Storage files before changing the project. Never put backups or keys in Git.
+
+1. In Supabase SQL Editor run [check-project.sql](supabase/check-project.sql). This only reads metadata. Choose one path below.
+   - **Existing Menu Studio** with collections, staff and menu_editor true and bookings false. Run [the reservations migration](supabase/migrations/202612210001_reservations.sql) once. This preserves current menus, uploads, users and history. If the menu is already on V7, there is no menu SQL to run.
+   - **Existing V3 menu** with menu_v3 true and collections false. Follow MENU-ADMIN.md in the correct menu repository first. Apply supabase_studio_v4.sql, supabase_catalog_v5.sql, supabase_service_v6.sql and supabase_analytics_v7.sql in order. Then apply the reservations migration once. For earlier or partially upgraded menus, identify the applied scripts before proceeding. Never run the original seed on an existing menu.
+   - **Empty project** with all checks false. Run [clean-install.sql](supabase/clean-install.sql) once as a single transaction. It contains menu setup through V7, the original menu seed, the menu-images bucket and the reservation migration. Do not run that migration again. Review the draft, prices, hours and links before publishing. The seed cannot restore previous custom edits or uploaded photos.
+   - **Bookings already present**. If all checks are true skip the installation. If booking_access or delivery_tracking is missing, compare schemas before upgrading. Do not rerun creation scripts or delete tables.
+2. Enable email/password sign-in, disable public signups for this staff-only project and create or locate your account under Authentication → Users. Copy its UUID. Run [first-owner.sql](supabase/first-owner.sql) with that UUID. Colleagues can only update availability. An owner also needs a row in public.reservation_staff to manage bookings. To revoke booking permission, delete that user's reservation_staff row. Removing owner access also immediately blocks new booking requests from that account.
+3. Rerun the check. All fields should be true. In Authentication → URL Configuration set the site URL to https://saloonbeachbar.com and allow https://saloonbeachbar.com/admin/ for staff redirects. Leave the private saloon schema outside the exposed Data API schemas. The server calls functions in public.
+
+### If you want a complete reset
+
+Keep the existing project until a replacement is working. Create a separate empty project and use the empty-project path. Update the URL and public browser key in admin/index.html and admin/menu/cms-loader.js here and in admin.html and cms-loader.js in the menu repository. Update the URL in server/reservations.mjs and replace the server key. Recreate staff, copy needed images, check stored URLs and test both sites before retiring the old project. Deleting the project also destroys Auth, Storage, keys and hosted backups. [Supabase deletion guide](https://supabase.com/docs/guides/platform/delete-project) and [backups](https://supabase.com/docs/guides/platform/backups).
+
+## When ready to deploy
+
+1. In [Resend](https://resend.com/domains), verify the sending domain using the DNS records Resend provides. Create a sending key restricted to that domain. Keep existing inbound mail records intact.
+2. In the **main site's** Netlify project, add these environment variables for Functions in the production context. Never place secrets in the public HTML, browser scripts, chat or Git. Use separate resources for test deployments.
+
+   | Variable | Value |
+   | --- | --- |
+   | `SUPABASE_SERVICE_ROLE_KEY` | Server-only secret key for the same project. The legacy service role key also works. |
+   | `RESEND_WEBHOOK_SECRET` | Signing secret for the Resend delivery webhook |
+   | `RESEND_API_KEY` | Resend sending key |
+   | `RESEND_FROM` | For example, `Saloon Beach Bar <reservations@saloonbeachbar.com>` after domain verification |
+   | `SALOON_STAFF_EMAIL` | Monitored staff mailbox, for example `saloonbeachbar@gmail.com`. Guest replies go here. |
+
+Configure a [signed Resend webhook](https://resend.com/docs/webhooks/verify-webhooks-requests) at https://saloonbeachbar.com/api/reservation-delivery for email.delivered, email.delivery_delayed, email.failed, email.bounced, email.complained and email.suppressed. Only events tagged for Saloon reservations update the queue. A permanent rejection or complaint needs attention, never automatic resending.
+
+3. Deploy the main site with `netlify.toml`. The public files are in `dist` and all three functions are required. Verify that staff can log in at `/admin/` and read the reservation list. Check the scheduled function in Netlify. The copy of Supabase JS in `admin/` is version 2.120.1. The dashboard uses the public anonymous project key for login and menu operations.
+4. After checking the main dashboard, deploy the menu project after copying cutover/_redirects to its repository root as _redirects. The three rules redirect the old admin URLs to the main domain. They use forced redirects to override the existing static page. Existing sessions on the menu origin will require a new login on the main site.
+5. For an authorized live check, submit a test request with an inbox you control. Check for the staff notification, pending receipt and decision email. Verify both the Resend activity log and the destination inbox. A provider acceptance does not prove delivery.
+
+## Staff workflow
+
+- **Pending** shows new requests. A badge and a notice indicate changes. The dashboard checks every 30 seconds while visible. Use Refresh to check immediately. The Today filter follows the service date in Kos. The midnight slot belongs to the preceding service date and emails show its actual calendar date.
+- **Confirm** or **Decline** sends the corresponding guest email. **Cancel booking** cancels a confirmed booking and emails the guest. The system does not check physical capacity.
+- After the scheduled arrival, **Mark completed** records attendance without sending an email. **No-show** ends the workflow without a review invitation.
+- Under **Completed**, choose **Send thank-you** and confirm to email the guest once, or **Close without email** to skip it permanently. The review link comes from the menu's feedback page. Ask for honest feedback and follow [Google's review policy](https://support.google.com/contributionpolicy/answer/7400114) when choosing whom to invite.
+- Guest emails follow the selected website language. Staff alerts are in English. Reply to an alert to contact that guest.
+
+## Mail and operations
+
+The site tries to send queued mail immediately. The scheduled function checks every five minutes and retries with increasing delays. Each message uses a stable Resend idempotency key. Only the server can authorize state changes. Duplicate decisions cannot generate duplicate jobs. Obsolete pending notices and confirmations are skipped when the booking moves on.
+
+The dashboard reports queued, retry pending, accepted, delivered, delayed, bounced, failed, suppressed, complained, superseded or needs attention. If a message needs attention, inspect the Resend log before contacting the guest manually. Automatic attempts stop after nine claims or 23 hours. Do not retry expired jobs blindly. The provider's [idempotency window](https://resend.com/docs/dashboard/emails/idempotency-keys) is 24 hours. If volume approaches the [sending limit](https://resend.com/docs/knowledge-base/account-quotas-and-limits), check the queue and plan capacity before the busy season.
+
+The form limits repeat requests by email and hashed IP address. Guest information remains in Supabase until deleted. Set an appropriate retention period for reservations and remove staff access when roles change. Deleting a reservation also removes its associated email jobs.

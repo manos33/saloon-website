@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="/admin/menu/">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saloon · Menu Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Literata:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="saloon-32.png">
+  <script src="../supabase.js"></script>
+  <style>
+    :root {
+      --br: #7b4e2d;
+      --accent: #d67c5e;
+      --accent-hover: #bf6447;
+      --olive: #4c6b40;
+      --sand: #f2e5d3;
+      --dark-sand: #dfd0ba;
+      --cream: #fbf3e6;
+      --warm-card: #f7ecdc;
+      --dark: #2C1A0E;
+      --muted: #7d654a;
+      --danger: #b83227;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Jost', sans-serif;
+      background: var(--cream);
+      color: var(--dark);
+      min-height: 100vh;
+    }
+
+    /* LOGIN SCREEN */
+    #loginScreen {
+      position: fixed; inset: 0; z-index: 9999;
+      background: linear-gradient(135deg, #2C1A0E 0%, #4a2d18 100%);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-card {
+      background: var(--cream);
+      border: 1px solid var(--dark-sand);
+      border-radius: 24px;
+      padding: 36px 28px;
+      width: 100%; max-width: 400px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      text-align: center;
+    }
+    .login-logo {
+      font-family: 'Literata', serif;
+      font-size: 28px; font-weight: 700; letter-spacing: 3px;
+      color: var(--br); margin-bottom: 4px;
+    }
+    .login-sub { font-size: 13.5px; color: var(--muted); margin-bottom: 24px; }
+    .field-group { text-align: left; margin-bottom: 14px; }
+    .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--br); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .input, .select, .textarea {
+      width: 100%; padding: 10px 13px; border-radius: 10px;
+      border: 1px solid var(--dark-sand); background: var(--cream);
+      font-family: 'Jost', sans-serif; font-size: 14px; color: var(--dark);
+      outline: none; transition: border-color 0.2s;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+    .textarea { resize: vertical; min-height: 66px; }
+    /* White ONLY on search inputs */
+    .search-only-input { background: #ffffff !important; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 18px; border-radius: 12px; border: none;
+      font-family: 'Jost', sans-serif; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all 0.18s ease; text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #fff9f0; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-olive { background: var(--olive); color: #fff9f0; }
+    .btn-olive:hover { opacity: 0.92; }
+    .btn-ghost { background: var(--sand); color: var(--dark); border: 1px solid var(--dark-sand); }
+    .btn-ghost:hover { background: var(--dark-sand); }
+    .btn-danger { background: #f3d5d1; color: var(--danger); border: 1px solid #e2b4ae; }
+    .btn-danger:hover { background: var(--danger); color: #fff9f0; }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+    .btn-full { width: 100%; padding: 13px; font-size: 15px; }
+    .err-msg { color: var(--danger); font-size: 13px; margin-top: 10px; min-height: 18px; }
+
+    /* TOPBAR */
+    .topbar {
+      background: var(--dark); color: #fff9f0;
+      padding: 14px 22px; display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 12px; }
+    .topbar-title { font-family: 'Literata', serif; font-size: 20px; font-weight: 700; color: #fff9f0; }
+    .topbar-badge { font-size: 11px; background: var(--accent); color: #fff9f0; padding: 3px 10px; border-radius: 99px; font-weight: 600; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+
+    /* TABS */
+    .tabs-bar {
+      background: var(--sand); border-bottom: 1px solid var(--dark-sand);
+      padding: 10px 22px; display: flex; gap: 8px; overflow-x: auto;
+    }
+    .tab-btn {
+      background: transparent; border: 1px solid transparent;
+      padding: 9px 16px; border-radius: 12px; font-family: 'Jost', sans-serif;
+      font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer;
+      white-space: nowrap; display: inline-flex; align-items: center; gap: 7px;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--dark); background: rgba(123,78,45,0.07); }
+    .tab-btn.active { background: var(--cream); color: var(--br); border-color: var(--dark-sand); box-shadow: 0 2px 8px rgba(44,26,14,0.07); }
+
+    /* MAIN LAYOUT */
+    .container { max-width: 1280px; margin: 0 auto; padding: 24px 20px 80px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+    }
+    .panel-title { font-family: 'Literata', serif; font-size: 24px; color: var(--dark); }
+    .panel-sub { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+
+    .tip-banner {
+      background: var(--sand); border: 1px solid var(--dark-sand); border-radius: 12px;
+      padding: 10px 14px; font-size: 13px; color: var(--br); margin-bottom: 16px;
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    /* SPLIT MENU LAYOUT */
+    .menu-grid { display: grid; grid-template-columns: 330px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 900px) { .menu-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--warm-card); border: 1px solid var(--dark-sand);
+      border-radius: var(--radius); padding: 18px;
+      box-shadow: 0 4px 14px rgba(44,26,14,0.05);
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--dark-sand);
+    }
+    .card-title { font-weight: 700; font-size: 16px; color: var(--br); }
+
+    /* CATEGORY LIST */
+    .cat-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 11px 12px; border-radius: 12px; border: 1px solid transparent;
+      cursor: pointer; margin-bottom: 6px; transition: all 0.15s;
+    }
+    .cat-row:hover { background: var(--cream); }
+    .cat-row.active { background: var(--sand); border-color: var(--accent); }
+    .cat-row.hidden-item { opacity: 0.52; }
+    .cat-info { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+    .cat-name { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cat-mode-pill { font-size: 10px; text-transform: uppercase; padding: 2px 7px; border-radius: 6px; background: var(--dark-sand); color: var(--br); font-weight: 700; }
+
+    /* ITEM CARDS */
+    .item-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 14px; border: 1px solid var(--dark-sand); border-radius: 14px;
+      margin-bottom: 10px; background: var(--cream); transition: box-shadow 0.15s;
+    }
+    .item-row:hover { box-shadow: 0 4px 12px rgba(44,26,14,0.08); }
+    .item-row.hidden-item { opacity: 0.52; background: var(--sand); }
+    .item-thumb {
+      width: 52px; height: 52px; border-radius: 10px; object-fit: cover;
+      border: 1px solid var(--dark-sand); flex-shrink: 0;
+    }
+    .item-main { flex: 1; min-width: 0; }
+    .item-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .item-name {
+      font-weight: 700; font-size: 15.5px; cursor: text;
+      padding: 2px 6px; border-radius: 6px; transition: background 0.15s;
+    }
+    .item-name:hover { background: var(--sand); }
+    .inline-rename-input {
+      font-family: 'Jost', sans-serif; font-weight: 700; font-size: 15px;
+      padding: 4px 8px; border-radius: 8px; border: 2px solid var(--accent);
+      background: var(--cream); color: var(--dark); outline: none; min-width: 200px;
+    }
+    .item-desc-preview { font-size: 12.5px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 6px; }
+    .item-price-tag { font-weight: 700; font-size: 15.5px; color: var(--br); white-space: nowrap; }
+    .item-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .badge-pill { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--sand); color: var(--br); border: 1px solid var(--dark-sand); }
+    .badge-soldout { background: #f3d5d1; color: var(--danger); border-color: #e2b4ae; }
+    .badge-hidden { background: var(--dark-sand); color: var(--muted); }
+
+    /* TOGGLE SWITCH */
+    .switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; inset: 0; background: var(--dark-sand); transition: .2s; border-radius: 24px; }
+    .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background: var(--cream); transition: .2s; border-radius: 50%; }
+    input:checked + .slider { background: var(--olive); }
+    input:checked + .slider:before { transform: translateX(18px); }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(44,26,14,0.68);
+      z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--cream); border-radius: 22px; width: 100%; max-width: 700px;
+      max-height: 90vh; overflow-y: auto; padding: 24px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.35); border: 1px solid var(--dark-sand);
+    }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .modal-title { font-family: 'Literata', serif; font-size: 21px; font-weight: 700; }
+    .lang-box {
+      background: var(--warm-card); border: 1px solid var(--dark-sand); border-radius: 12px;
+      padding: 12px; margin-bottom: 14px;
+    }
+    .lang-box-row { display: grid; grid-template-columns: 90px 1fr; gap: 10px; align-items: center; margin-bottom: 8px; }
+    .lang-box-row:last-child { margin-bottom: 0; }
+    .lang-tag { font-size: 12px; font-weight: 700; color: var(--br); }
+
+    /* ICON PICKER & CHECKBOX PILLS */
+    .icon-picker-grid {
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 10px;
+      background: var(--warm-card); border: 1px solid var(--dark-sand); border-radius: 12px; margin-bottom: 14px;
+    }
+    .icon-choice {
+      width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--dark-sand);
+      background: var(--cream); color: var(--br); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 15px;
+    }
+    .icon-choice.selected { background: var(--accent); color: #fff9f0; border-color: var(--accent); }
+
+    .check-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .check-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+      border-radius: 99px; background: var(--warm-card); border: 1px solid var(--dark-sand);
+      font-size: 13px; font-weight: 600; cursor: pointer; user-select: none;
+    }
+
+    .variant-row {
+      display: grid; grid-template-columns: 1fr 1fr 100px 36px; gap: 8px;
+      align-items: center; margin-bottom: 8px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } .variant-row { grid-template-columns: 1fr 80px 36px; } }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+      background: var(--dark); color: #fff9f0; padding: 12px 18px;
+      border-radius: 12px; font-size: 14px; font-weight: 500;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25); display: none;
+    }
+    .toast.show { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    #retryMenu[hidden] { display:none; }
+    .topbar-actions, .panel-header > div { flex-wrap:wrap; max-width:100%; }
+    .panel-header .select, .panel-header .input { max-width:100%; }
+    #presentationForm .card { margin-bottom:16px; }
+    #presentationForm .choice { display:block; padding:10px 0; border-bottom:1px solid var(--dark-sand); }
+    #presentationForm p { margin:12px 0; color:var(--muted); line-height:1.55; }
+    #presentationForm label { font-size:14px; text-transform:capitalize; }
+    #previewModal { margin:auto; border:0; border-radius:18px; padding:12px; background:var(--cream); }
+    #previewModal::backdrop { background:#22180ec4; }
+
+    .variant-row { grid-template-columns:1fr 1fr 80px 36px; }
+  </style>
+  <link rel="stylesheet" href="admin-layout.css">
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="admin-live.css">
+  <link rel="stylesheet" href="../reservations.css">
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <div class="login-brand"><span class="saloon-mark" aria-label="Saloon"><span aria-hidden="true">S A L <svg viewBox="0 0 100 85" width="1em" height="0.85em" xmlns="http://www.w3.org/2000/svg" fill="currentColor"
+        style="color: var(--sunset); vertical-align: middle; margin: 0 0.05em; transform: translateY(-0.08em);">
+        <path d="M 15,40 A 35,35 0 0,1 85,40 Z" />
+        <rect x="0" y="45" width="100" height="6" />
+        <rect x="15" y="55" width="70" height="6" />
+        <rect x="30" y="65" width="40" height="6" />
+        <rect x="40" y="75" width="20" height="6" />
+      </svg> O N</span></span></div>
+      <div class="login-sub">Menu Studio</div>
+      <h1>Welcome back</h1>
+      <p class="login-note">Sign in to your menu workspace</p>
+      <form id="loginForm">
+        <div class="field-group">
+          <label class="field-label" for="loginEmail">Staff email</label>
+          <input class="input" type="email" id="loginEmail" required autocomplete="username" placeholder="Email address">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="loginPassword">Password</label>
+          <input class="input" type="password" autocomplete="current-password" id="loginPassword" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="loginBtn">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In
+        </button>
+        <div class="err-msg" id="loginError"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN APP -->
+  <div id="adminApp" style="display:none;">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="topbar-title"><span class="saloon-mark" aria-label="Saloon"><span aria-hidden="true">S A L <svg viewBox="0 0 100 85" width="1em" height="0.85em" xmlns="http://www.w3.org/2000/svg" fill="currentColor"
+        style="color: var(--sunset); vertical-align: middle; margin: 0 0.05em; transform: translateY(-0.08em);">
+        <path d="M 15,40 A 35,35 0 0,1 85,40 Z" />
+        <rect x="0" y="45" width="100" height="6" />
+        <rect x="15" y="55" width="70" height="6" />
+        <rect x="30" y="65" width="40" height="6" />
+        <rect x="40" y="75" width="20" height="6" />
+      </svg> O N</span></span> <em>Menu Studio</em></div>
+        <span class="topbar-badge" role="status">Loading…</span>
+        <button id="retryMenu" class="btn btn-ghost btn-sm" hidden onclick="location.reload()">Retry</button>
+      </div>
+      <div class="topbar-actions">
+        <a href="https://menu.saloonbeachbar.com/" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Live Menu
+        </a>
+        <button class="btn btn-ghost btn-sm" id="logoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+      </div>
+    </header>
+
+    <div id="studioBar" class="studio-bar"></div>
+    <div id="stockPanel" class="container" hidden></div>
+    <div class="workspace-shell">
+      <aside class="workspace-side">
+        <div id="workspaceSearch">
+          <input type="search" class="input" placeholder="Find anything…" id="studioFind" aria-label="Find products, categories, wording and settings" autocomplete="off" aria-controls="studioResults">
+          <div id="studioResults" hidden></div>
+        </div>
+        <nav class="tabs-bar" aria-label="Workspace">
+          <button data-area="dashboard"><i class="fa-solid fa-house"></i> Dashboard</button>
+          <button data-area="reservations"><i class="fa-solid fa-calendar-days"></i> Reservations <span id="pending-count" aria-live="polite" hidden></span></button>
+          <button data-area="menu"><i class="fa-solid fa-utensils"></i> Menu</button>
+          <button data-area="discover"><i class="fa-solid fa-compass"></i> Discover</button>
+          <button data-area="appearance"><i class="fa-solid fa-palette"></i> Design</button>
+          <button data-area="settings"><i class="fa-solid fa-sliders"></i> Settings</button>
+          <button data-area="seasons"><i class="fa-solid fa-layer-group"></i> Collections</button>
+        </nav>
+      </aside>
+    <main class="container">
+      <nav class="workspace-tabs" aria-label="Sections">
+        <button class="tab-btn active" data-tab="dashboard">Overview</button>
+        <button class="tab-btn" data-tab="insights">Analytics</button>
+        <button class="tab-btn" data-tab="reservations">Reservations</button>
+        <button class="tab-btn" data-tab="menu">Categories &amp; products</button>
+        <button class="tab-btn" data-tab="stock">Live availability</button>
+        <button class="tab-btn" data-tab="discover">Discover</button>
+        <button class="tab-btn" data-tab="appearance">Design</button>
+        <button class="tab-btn" data-tab="settings">General</button>
+        <button class="tab-btn" data-tab="texts">Wording</button>
+        <button class="tab-btn" data-tab="languages">Languages</button>
+        <button class="tab-btn" data-tab="team">Staff access</button>
+        <button class="tab-btn" data-tab="seasons">Seasonal menus</button>
+        <button class="tab-btn" data-tab="history">History</button>
+      </nav>
+      <section class="tab-panel active" id="tab-dashboard"></section>
+      <section class="tab-panel" id="tab-reservations">
+        <div class="panel-header">
+          <div>
+            <h1 class="panel-title">Reservations</h1>
+            <p class="panel-sub">Mastichari, Kos · All times are local</p>
+          </div>
+          <button type="button" class="btn btn-ghost" id="refresh-bookings">Refresh</button>
+        </div>
+        <div class="booking-filters">
+          <label class="booking-customer">Customer<input id="booking-search" class="input" type="search" autocomplete="off" maxlength="100" placeholder="Name, email or phone"></label>
+          <label>Status
+            <select class="select" id="booking-status">
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="completed">Completed</option>
+              <option value="rejected">Declined</option>
+              <option value="no_show">No-show</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="">All reservations</option>
+            </select>
+          </label>
+          <label>Service date<input type="date" class="input" id="booking-date"></label>
+          <button class="btn btn-ghost" id="booking-today">Today</button>
+          <button class="btn btn-ghost" id="booking-clear">All dates</button>
+        </div>
+        <p id="booking-info" role="status"></p>
+        <div id="booking-list"></div>
+        <div id="booking-pages" hidden>
+          <button id="booking-prev" class="btn btn-ghost">Previous</button>
+          <span id="booking-page"></span>
+          <button id="booking-next" class="btn btn-ghost">Next</button>
+        </div>
+        <dialog id="decision-dialog" aria-labelledby="decision-title">
+          <form method="dialog">
+            <h2 id="decision-title"></h2>
+            <p id="decision-guest"></p>
+            <p id="decision-detail"></p>
+            <div class="booking-actions">
+              <button value="cancel" class="btn btn-ghost" autofocus>Go back</button>
+              <button value="approve" id="decision-submit" class="btn btn-olive"></button>
+            </div>
+          </form>
+        </dialog>
+      </section>
+      <section class="tab-panel" id="tab-menu">
+        <div class="panel-header">
+          <div>
+            <h1 class="panel-title">Menu &amp; Categories</h1>
+            <p class="panel-sub">Tap a price to edit it. Drag products to move them. Changes save to your draft.</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-ghost" onclick="openCategoryModal()"><i class="fa-solid fa-folder-plus"></i> Add Category</button>
+            <button class="btn btn-primary" onclick="openItemModal()"><i class="fa-solid fa-plus"></i> Add Product</button>
+          </div>
+        </div>
+
+        <details class="menu-help">
+          <summary>How to reorder and move products</summary>
+          <span>Drag the grip to reorder, or focus it and use ↑ and ↓. Drop a product or subcategory into another category to move it. Select multiple products to move them together.</span>
+        </details>
+
+        <div class="menu-grid">
+          <div class="category-browser">
+            <div class="category-picker">
+              <select id="jumpCategory" aria-label="Choose a category" class="select" onchange="selectCategory(this.value)"></select>
+              <button id="manageCategories" class="btn btn-ghost" aria-expanded="false" aria-controls="categoryTree">Organize</button>
+            </div>
+            <div class="card" id="categoryTree">
+              <div class="card-header">
+                <span class="card-title">Categories</span>
+                <select id="catModeFilter" class="select" style="width:auto; padding:5px 10px; font-size:12.5px;" onchange="filterCategories()">
+                  <option value="all">All</option>
+                  <option value="food">Food</option>
+                  <option value="drinks">Drinks</option>
+                </select>
+              </div>
+              <div id="categoriesList"></div>
+            </div>
+
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <span class="card-title" id="selectedCatTitle">Select a Category</span>
+                <div style="font-size:12px; color:var(--muted);" id="selectedCatMeta"></div>
+              </div>
+              <input type="text" id="itemSearchInput" class="input search-only-input" style="max-width:230px; padding:7px 12px;" placeholder="Search products..." oninput="renderItems()">
+            </div>
+            <div id="bulkTools"></div>
+            <div id="itemsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DISCOVER & COMBOS -->
+      <section class="tab-panel" id="tab-discover">
+        <div class="panel-header">
+          <div>
+            <h1 class="panel-title">Discover</h1>
+            <p class="panel-sub">Drag sections into order. Tap a section to change its content.</p>
+          </div>
+          <button class="btn btn-olive" onclick="previewMenu(true)"><i class="fa-solid fa-mobile-screen"></i> Preview Discover</button>
+        </div>
+        <nav id="discoverTools" aria-label="Discover tools">
+          <button type="button" data-tool="layout" aria-pressed="true">Page layout</button>
+          <button type="button" data-tool="offers">Specials &amp; Happy Hour</button>
+          <button type="button" data-tool="events">Upcoming</button>
+          <button type="button" data-tool="combos">Combos &amp; Pairings</button>
+          <button type="button" data-tool="quizzes">Quizzes</button>
+          <details id="discoverMore">
+            <summary>Text, media &amp; settings</summary>
+            <div class="shared-shortcuts">
+              <button type="button" data-tool="texts">Wording</button>
+              <button type="button" data-tool="languages">Languages</button>
+              <button type="button" data-tool="appearance">Media &amp; design</button>
+              <button type="button" data-tool="settings">Settings</button>
+            </div>
+          </details>
+        </nav>
+
+        <div data-discover-panel="layout" class="discover-columns">
+          <div class="card" id="discoverEditor"></div>
+          <aside class="card discover-links">
+            <h2>Featured content</h2>
+            <p>Choose featured products, change photos and links, or update individual cards.</p>
+            <button onclick="editDiscoverCopy('highlights')"><i class="fa-solid fa-utensils"></i> Chef highlights &amp; destinations</button>
+            <button onclick="editDiscoverCopy('coffee')"><i class="fa-solid fa-mug-hot"></i> Coffee story &amp; artwork</button>
+            <button onclick="editDiscoverCopy('hookah')"><i class="fa-solid fa-link"></i> Hookah logo &amp; Instagram</button>
+            <button onclick="editDiscoverCopy('photos')"><i class="fa-solid fa-camera"></i> Polaroid packages &amp; prices</button>
+            <button onclick="editDiscoverCopy('sunset')"><i class="fa-regular fa-sun"></i> Sunset times &amp; text</button>
+            <button onclick="editDiscoverCopy('spotify')"><i class="fa-brands fa-spotify"></i> Playlist &amp; button</button>
+          </aside>
+        </div>
+
+        <div data-discover-panel="offers" hidden>
+          <div id="discoverPricing" class="card"></div>
+          <div id="discoverSchedules" class="grid-2"></div>
+        </div>
+        <div data-discover-panel="events" hidden>
+          <div id="eventEditor" class="card"></div>
+        </div>
+        <div data-discover-panel="combos" hidden>
+          <div class="card">
+            <div class="panel-header">
+              <div><h2>Combos &amp; offers</h2><p>Feature a card on Discover and link it to a menu section.</p></div>
+              <div class="tools">
+                <button class="btn btn-ghost" onclick="editDiscoverCopy('combos')">Edit heading</button>
+                <button class="btn btn-olive" onclick="openComboModal()">＋ Add combo or card</button>
+              </div>
+            </div>
+            <div id="discoverCombos"></div>
+          </div>
+          <div id="pairingEditor" class="card"></div>
+        </div>
+        <div data-discover-panel="quizzes" hidden>
+          <div class="card">
+            <h2>Quiz questions &amp; answers</h2>
+            <p>Edit the opening card, questions, answers and default result text in each language.</p>
+            <div class="tools">
+              <button class="btn btn-ghost" onclick="editDiscoverCopy('cocktails',true)">Cocktail quiz</button>
+              <button class="btn btn-ghost" onclick="editDiscoverCopy('pairing',true)">Pairing quiz</button>
+            </div>
+          </div>
+          <form id="quizEditor" class="card"></form>
+        </div>
+        <div id="discoverShared" data-discover-panel="shared" hidden>
+          <p class="tip-banner"><i class="fa-solid fa-circle-info"></i> These controls are shared across this menu. Changes also apply outside Discover.</p>
+          <div id="discoverSharedBody"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ALL SITE TEXTS -->
+      <section class="tab-panel" id="tab-texts">
+        <div class="panel-header">
+          <div>
+            <h1 class="panel-title">Menu wording</h1>
+            <p class="panel-sub">Edit every heading, banner, subtitle, button, and footer sentence.</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="textSearchInput" class="input search-only-input" style="width:220px;" placeholder="Search sentences..." oninput="renderTexts()">
+            <select class="select" style="width:auto" id="textSection" onchange="renderTexts()"><option value="">All areas</option></select>
+          </div>
+        </div>
+        <div class="tools" id="wordingShortcuts" aria-label="Common areas">
+          <button class="btn btn-ghost btn-sm" onclick="LiveEditor.design('font')">Typography</button>
+          <button class="btn btn-ghost btn-sm" data-wording="header">Header</button>
+          <button class="btn btn-ghost btn-sm" data-wording="welcome">Welcome</button>
+          <button class="btn btn-ghost btn-sm" data-wording="banner">Announcements</button>
+          <button class="btn btn-ghost btn-sm" data-wording="@discover">Discover</button>
+          <button class="btn btn-ghost btn-sm" data-wording="footer">Footer</button>
+        </div>
+        <p class="panel-sub">Wording saves automatically to the draft. English is the fallback. Use {query} for the search term in the empty search message.</p>
+        <div id="textsList"></div>
+      </section>
+
+      <!-- TAB 5: LANGUAGES -->
+      <section class="tab-panel" id="tab-languages">
+        <div class="panel-header">
+          <div>
+            <h1 class="panel-title">Languages</h1>
+            <p class="panel-sub">Greek (EL) and English (EN) are always active. Other languages can be added, hidden, or removed.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openLanguageModal()"><i class="fa-solid fa-plus"></i> Add Language</button>
+        </div>
+        <div class="card">
+          <div id="languagesList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: SITE SETTINGS -->
+      <section class="tab-panel" id="tab-appearance">
+        <h1 class="panel-title">Design</h1>
+        <p class="panel-sub">Choose a palette or fine-tune the colors. Changes save to your draft.</p>
+        <form id="presentationForm"></form>
+      </section>
+      <section class="tab-panel" id="tab-settings">
+        <div class="panel-header">
+          <div>
+            <h1 class="panel-title">General settings</h1>
+            <p class="panel-sub">Guest information, contact links and menu options save automatically to your draft.</p>
+          </div>
+          <button class="btn btn-olive" onclick="saveSettings()"><i class="fa-solid fa-floppy-disk"></i> Save Settings</button>
+        </div>
+        <div class="grid-2" id="settingsFormWrap"></div>
+      </section>
+      <section class="tab-panel" id="tab-seasons"></section>
+      <section class="tab-panel" id="tab-history"></section>
+      <section class="tab-panel" id="tab-insights"></section>
+      <section class="tab-panel" id="tab-team"></section>
+      <section class="tab-panel" id="tab-stock"></section>
+    </main>
+    <aside id="liveDock" aria-label="Interactive phone preview" hidden>
+      <div class="phone-bar">
+        <strong><i class="fa-solid fa-mobile-screen"></i> <span id="phoneTitle">Draft</span></strong>
+        <div class="phone-modes">
+          <button type="button" id="phoneEdit" aria-pressed="true">Edit</button>
+          <button type="button" id="phoneBrowse" aria-pressed="false">Browse</button>
+        </div>
+        <button id="phoneExpand" aria-label="Expand preview" title="Expand preview"><i class="fa-solid fa-expand"></i></button>
+      </div>
+      <div class="phone-screen"><div id="phoneGlass"><iframe id="phoneFrame" title="Live menu editor" width="390" height="844"></iframe></div></div>
+      <div class="phone-controls">
+        <select id="phoneLang" aria-label="Preview language"></select>
+        <button id="phoneTheme" title="Switch light and dark" aria-label="Switch light and dark"><i class="fa-solid fa-moon"></i></button>
+        <button id="phoneCompare" aria-pressed="false" title="Compare with the last publication">Before</button>
+        <button id="phoneRefresh" title="Reload preview" aria-label="Reload preview"><i class="fa-solid fa-rotate-right"></i></button>
+      </div>
+      <p id="phoneHint" role="status"></p>
+    </aside>
+    <button id="phoneFloat" type="button" hidden><i class="fa-solid fa-mobile-screen"></i> Preview</button>
+    </div>
+  </div>
+
+  <dialog id="previewModal" aria-label="Device preview">
+    <div class="device-tools">
+      <select class="select" id="deviceSize" aria-label="Phone viewport">
+        <option value="360x800">Compact · 360 × 800</option>
+        <option selected value="390x844">Standard · 390 × 844</option>
+        <option value="412x915">Large · 412 × 915</option>
+        <option value="430x932">Max · 430 × 932</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" id="rotateDevice" aria-pressed="false" title="Rotate phone" aria-label="Rotate phone"><i class="fa-solid fa-rotate"></i></button>
+      <button class="btn btn-ghost btn-sm" onclick="this.closest('dialog').close()" aria-label="Close preview">✕</button>
+    </div>
+    <div id="deviceStage"><iframe title="Customer menu preview"></iframe></div>
+    <div id="deviceInfo" aria-live="polite"></div>
+  </dialog>
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Edit</h2>
+        <button class="btn btn-ghost btn-sm modal-phone" type="button" onclick="byId('phoneFloat').click()" aria-label="Phone preview"><i class="fa-solid fa-mobile-screen"></i> Preview</button>
+        <button class="btn btn-ghost btn-sm" aria-label="Close editor" onclick="dismissEditor()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="quiz-data.js"></script>
+  <script src="menu-content.js"></script>
+  <script src="service.js"></script>
+  <script>
+    const SUPABASE_URL = 'https://sxurflrazvrjvuswlavs.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN4dXJmbHJhenZyanZ1c3dsYXZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MzkzNzksImV4cCI6MjExMzExNTM3OX0.lQKh0ZYtjTG65igERBEibtQSBC5VJA9AWb6qJ5L-gxM';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const ICON_CHOICES = [
+      'fa-utensils', 'fa-leaf', 'fa-bowl-food', 'fa-pizza-slice', 'fa-fire-burner',
+      'fa-bread-slice', 'fa-burger', 'fa-cake-candles', 'fa-cocktail', 'fa-wine-glass',
+      'fa-wine-bottle', 'fa-beer-mug-empty', 'fa-glass-water', 'fa-mug-saucer', 'fa-fish', 'fa-star'
+    ];
+
+    const state = {
+      languages: [],
+      categories: [],
+      subcategories: [],
+      items: [],
+      combos: [],
+      texts: [],
+      settings: {},
+      selectedCatId: null,
+      selectedSubcatId: 'all',
+
+      modalVariants: []
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function newMenuId() {
+      return Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('');
+    }
+
+    function getLabel(jsonObj) {
+      if (!jsonObj) return '';
+      return jsonObj.en || jsonObj.el || Object.values(jsonObj)[0] || '';
+    }
+
+    // AUTH
+    async function initAuth() {
+      let loggedIn = false;
+      let accountId;
+      sb.auth.onAuthStateChange((_event, session) => {
+        if (loggedIn && session && accountId!==session.user?.id) return location.reload();
+        accountId=session?.user?.id;
+        if (!!session===loggedIn) return;
+        loggedIn = !!session;
+        if (session) setTimeout(()=>{if(loggedIn)enterAdmin();},0);
+        else {
+          document.getElementById('loginScreen').style.display = 'flex';
+          closeModal();
+          byId('previewModal').close();
+          LiveEditor.stop();
+          closeStudioSearch();
+          byId('tab-dashboard').replaceChildren();
+          byId('tab-insights').replaceChildren();
+          byId('modalBody').replaceChildren();
+          reservationInbox.stop();
+          studio.role=null;
+          studio.doc=null;
+          studio.published=null;
+          byId('loginForm').reset();
+          byId('stockPanel').replaceChildren();
+          byId('stockPanel').hidden=true;
+          byId('tab-stock').replaceChildren();
+          byId('tab-team').replaceChildren();
+          studio.undo=[];studio.redo=[];
+          textDrafts.clear();settingsDirty=false;appearanceDirty=false;quizDirty=false;chosen.clear();
+          document.getElementById('adminApp').style.display = 'none';
+        }
+      });
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const errEl = document.getElementById('loginError');
+      errEl.textContent = '';
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      btn.disabled = false;
+      if (error) errEl.textContent = error.message;
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      if (!canLeaveDraft()) return;
+      await sb.auth.signOut();
+      location.reload();
+    });
+
+    async function enterAdmin() {
+      document.getElementById('loginScreen').style.display = 'none';
+      try {
+        await startStudio();
+        if (studio.role==='owner') {
+          reservationInbox.start();
+          if (location.hash==='#reservations') goToWorkspace('reservations');
+        }
+      } catch (error) {
+        await sb.auth.signOut();
+        byId('loginError').textContent=error.message;
+      }
+    }
+
+    // TABS
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        syncDiscoverTools(btn.dataset.tab==='discover');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        syncWorkspace(btn.dataset.tab);
+        loadStudioPanel(btn.dataset.tab);
+        LiveEditor.follow(btn.dataset.tab);
+      });
+    });
+
+    // LOAD ALL DATA
+    async function loadAllData() {
+      const status=document.querySelector('.topbar-badge');
+      const main=document.querySelector('#adminApp main');
+      status.textContent='Refreshing…';
+      byId('retryMenu').hidden=true;
+      main.inert=true;
+      closeStudioSearch();
+      document.querySelector('.workspace-side').inert=true;
+      byId('studioBar').inert=true;
+      try {
+        await refreshAdmin();
+        status.textContent='Owner';
+        main.inert=false;
+        document.querySelector('.workspace-side').inert=false;
+        byId('studioBar').inert=false;
+      } catch (error) {
+        status.textContent='Refresh failed';
+        byId('retryMenu').hidden=false;
+        alert('Menu could not be refreshed. '+error.message);
+      }
+    }
+
+    async function refreshAdmin() {
+      if (!studio.doc) await readCollection();
+      const doc=structuredClone(studio.doc);
+      const {languages,categories,subcategories,items,combos,texts,settings}=doc;
+      if (languages.some(l=>!/^[a-z]{2,3}(-[a-z]{2})?$/.test(l.code))) throw new Error('Invalid language code');
+      const defaults=await readTemplate();
+      for (const row of texts) {
+        if (defaults.has(row.key)) defaults.set(row.key,{...row,published:true});
+      }
+      state.presentation=texts.find(t=>t.key===MenuContent.configKey)?.translations || {};
+      state.languages = languages || [];
+      state.categories = (categories || []).sort((a,b)=>Number(a.mode==='drinks')-Number(b.mode==='drinks'));
+      state.subcategories = subcategories || [];
+      state.items = items || [];
+      state.combos = combos || [];
+      MenuContent.alignSections(state.items,state.subcategories);
+      state.items.forEach(MenuContent.normalizeVariants);
+      state.texts = [...defaults.values()].map(t=>({...t,description:t.description || t.key.replaceAll('_',' ')}));
+      if (!state.categories.some(c=>c.id===state.selectedCatId)) state.selectedCatId=null;
+      if (!state.subcategories.some(sub=>sub.category_id===state.selectedCatId && sub.id===state.selectedSubcatId)) state.selectedSubcatId='all';
+      state.settings = settings || {};
+
+      if (!state.selectedCatId && state.categories.length > 0) {
+        state.selectedCatId = state.categories[0].id;
+      }
+
+      renderCategories();
+      renderItems();
+      renderDiscoverEditor();
+      renderEvents();
+      renderSchedules();
+      renderPairings();
+      renderCombos();
+      renderTexts();
+      renderLanguages();
+      if (!settingsDirty) renderSettings();
+      if (!appearanceDirty) renderPresentation();
+      if (!quizDirty) renderQuizEditor();
+      LiveEditor.refresh();
+    }
+
+    // MODAL HELPERS
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      const backdrop=byId('modalBackdrop');
+      backdrop.classList.add('open');
+      LiveEditor.changed();
+      backdrop.dataset.dirty='';
+      backdrop.querySelector('.modal').scrollTop=0;
+      backdrop.querySelector('.modal-header [aria-label="Close editor"]').focus({preventScroll:true});
+    }
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+      LiveEditor.changed();
+    }
+    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modalBackdrop') dismissEditor();
+    });
+
+    function dismissEditor() {
+      if (!byId('modalBackdrop').dataset.dirty || confirm('Discard unsaved edits?')) closeModal();
+    }
+    document.getElementById('modalBackdrop').addEventListener('input',e=>{
+      if(e.target.type!=='search') byId('modalBackdrop').dataset.dirty='yes';
+    });
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape' && byId('modalBackdrop').classList.contains('open')) dismissEditor();
+    });
+    function productPanel(index) {
+      byId('itemForm').querySelectorAll('[data-product-panel]').forEach((el,i)=>el.hidden=i!==index);
+      byId('itemForm').querySelectorAll('.product-tabs button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
+      byId('itemForm').closest('.modal').scrollTop=0;
+    }
+    function productCategoryChanged(id) {
+      populateItemSubcatSelect(id);
+      byId('profileType').value=Service.profileType(null,state.categories.find(c=>c.id===id));
+      showProfileFields();
+      byId("profileType").closest("details").open=byId("profileType").value!=="plain";
+    }
+
+    function buildLangInputs(prefix, valuesObj = {}, isTextarea = false, requiredMandatory = true) {
+      return `<div class="lang-box">` + state.languages.map(l => {
+        const val = esc(valuesObj[l.code] || '');
+        const req = (requiredMandatory && l.is_mandatory) ? 'required' : '';
+        const badge = l.is_mandatory ? ' *' : '';
+        return `
+          <div class="lang-box-row">
+            <span class="lang-tag">${esc(l.flag)} ${esc(l.label)}${badge}</span>
+            ${isTextarea
+              ? `<textarea class="textarea" data-lang-prefix="${prefix}" data-lang="${l.code}" ${req}>${val}</textarea>`
+              : `<input class="input" type="text" data-lang-prefix="${prefix}" data-lang="${l.code}" value="${val}" ${req}>`
+            }
+          </div>`;
+      }).join('') + `</div>`;
+    }
+
+    function collectLangInputs(prefix) {
+      const obj = {};
+      document.querySelectorAll(`[data-lang-prefix="${prefix}"]`).forEach(el => {
+        const v = el.value.trim();
+        if (v) obj[el.dataset.lang] = v;
+      });
+      return obj;
+    }
+
+    function compressImage(file, maxDim = 720, quality = 0.82) {
+      return new Promise((resolve,reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          canvas.toBlob(blob => blob?resolve(blob):reject(new Error('Could not convert the photo.')), 'image/jpeg', quality);
+        };
+        img.onerror = () => {URL.revokeObjectURL(url);reject(new Error('Choose a supported photo.'));};
+        img.src = url;
+      });
+    }
+
+    async function uploadMenuImage(fileInputId, targetUrlInputId, previewId) {
+      const fileInput = document.getElementById(fileInputId);
+      const file = fileInput?.files?.[0];
+      if (!file) return;
+      if(!file.type.startsWith('image/')) return alert('Choose an image.');
+      if (!sb.storage) return alert('Connect Supabase Storage to upload photos or paste a photo URL.');
+      const submit=fileInput.form?.querySelector('button[type="submit"],button:not([type]).btn-olive');
+      if(submit) submit.disabled=true;
+      fileInput.disabled=true;
+      try {
+        showToast('Optimizing photo…');
+        const compressed=await compressImage(file);
+        if(!fileInput.isConnected) return;
+        const path=newMenuId()+'.jpg';
+        const images=sb.storage.from('menu-images');
+        const {error}=await images.upload(path,compressed,{upsert:false,contentType:'image/jpeg'});
+        if(error) throw error;
+        if(!fileInput.isConnected) return;
+        const input=byId(targetUrlInputId);
+        input.value=images.getPublicUrl(path).data.publicUrl;
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+        if(previewId) updateImgPreview(targetUrlInputId,previewId);
+        showToast('Photo uploaded. Save to keep it.');
+      } catch(error) {
+        alert('Upload failed. '+error.message);
+      } finally {
+        fileInput.disabled=false;
+        if(submit) submit.disabled=false;
+      }
+    }
+
+    function updateImgPreview(urlInputId, previewId) {
+      const url = document.getElementById(urlInputId)?.value.trim();
+      const box = document.getElementById(previewId);
+      if (!box) return;
+      if (url) {
+        box.innerHTML = `
+          <div style="display:flex; align-items:center; gap:10px; margin-top:6px;">
+            <img src="${esc(url)}" style="width:54px; height:54px; border-radius:10px; object-fit:cover; border:1px solid var(--dark-sand);"
+                 onerror="this.style.display='none'">
+            <button type="button" class="btn btn-danger btn-sm" onclick="document.getElementById('${urlInputId}').value=''; document.getElementById('${urlInputId}').dispatchEvent(new Event('input',{bubbles:true})); updateImgPreview('${urlInputId}','${previewId}');">Remove Photo</button>
+          </div>`;
+      } else {
+        box.innerHTML = '';
+      }
+    }
+
+    function renderModalExtras(containerId = 'extrasBuilderList') {
+      const wrap = document.getElementById(containerId);
+      if (!wrap) return;
+      const list = state.modalExtras || [];
+      if (list.length === 0) {
+        wrap.innerHTML = `<p style="font-size:12.5px; color:var(--muted);">None added yet. Click "+ Add Extra / Flavor" above.</p>`;
+        return;
+      }
+      wrap.innerHTML = list.map((ex, idx) => `
+        <div class="variant-row">
+          ${optionLabels("modalExtras",idx,ex)}
+          <input class="input" type="number" step="0.01" min="0" placeholder="+€ (0=free)" value="${ex.price ?? 0}" onchange="state.modalExtras[${idx}].price = parseFloat(this.value || 0)">
+          <button type="button" class="btn btn-danger btn-sm" onclick="removeExtraRow(${idx}, '${containerId}')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      `).join('');
+    }
+
+    function addExtraRow(elLabel = '', enLabel = '', price = 0, containerId = 'extrasBuilderList') {
+      if (!state.modalExtras) state.modalExtras = [];
+      state.modalExtras.push({ label: { el: elLabel, en: enLabel }, price });
+      renderModalExtras(containerId);
+    }
+
+    function removeExtraRow(idx, containerId = 'extrasBuilderList') {
+      state.modalExtras.splice(idx, 1);
+      renderModalExtras(containerId);
+    }
+
+    // =========================================================================
+    // 1. CATEGORIES & PRODUCTS + DOUBLE-CLICK INLINE RENAME
+    // =========================================================================
+    async function toggleSubcatVisibility(id, nextVal) {
+      const { error } = await draftRow('menu_subcategories','update',id,{ is_visible: nextVal });
+      if (error) return alert(error.message);
+      showToast(nextVal ? 'Subcategory visible' : 'Subcategory hidden');
+      await loadAllData();
+    }
+
+    function openSubcategoryModal(id = null) {
+      const sub = id ? state.subcategories.find(s => s.id === id) : null;
+      const catId = sub?.category_id || state.selectedCatId;
+      const selectedIcon = sub?.icon || 'fa-utensils';
+      state.modalExtras = sub?.extras?.length ? JSON.parse(JSON.stringify(sub.extras)) : [];
+      const catOptions = state.categories.map(c =>
+        `<option value="${c.id}" ${catId === c.id ? 'selected' : ''}>${esc(c.mode.toUpperCase())} — ${esc(getLabel(c.name))}</option>`
+      ).join('');
+
+      openModal(sub ? 'Edit Subcategory' : 'Add Subcategory', `
+        <form id="subcatForm">
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label">Parent Category (Tab)</label>
+              <select class="select" id="subcatCatId" ${sub && state.items.some(i=>i.subcategory_id===sub.id) ? 'disabled title="Move the products first"' : ''} required>${catOptions}</select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Display Order</label>
+              <input class="input" type="number" id="subcatSort" min="1" required value="${sub?.sort_order ?? state.subcategories.filter(s=>s.category_id===catId).length+1}">
+            </div>
+          </div>
+          <label class="field-label">Choose Icon</label>
+          ${iconPicker('subcatIcon',selectedIcon)}
+          <label class="field-label">Subcategory Name</label>
+          ${buildLangInputs('subcat_name', sub?.name || {})}
+          <div id="spiritFields" ${sub?.layout==='spirits'?'':'hidden'}>
+            <label class="field-label">Dropdown artwork
+              <select class="select" id="subArtMode">
+                <option value="art">Bottle illustration or custom image</option>
+                <option value="icon" ${sub?.useIcon?'selected':''}>Selected icon</option>
+              </select>
+            </label>
+            <label>Spirit illustration URL or filename<input class="input" id="spiritArt" value="${esc(sub?.art||'')}" placeholder="Use the house illustration"></label>
+            <label class="field-label">Collection description</label>
+            ${buildLangInputs('spirit_intro',Service.introduction(sub),true,false)}
+          </div>
+          <label class="field-label">Display on the menu
+            <select class="select" id="subDisplay">
+              <option value="auto">Automatic · dropdown for spirits, visible for other groups</option>
+              <option value="list" ${sub?.dropdown===false?'selected':''}>Always visible</option>
+              <option value="dropdown" ${sub?.dropdown===true?'selected':''}>Dropdown · tap to expand</option>
+            </select>
+          </label>
+          <label class="field-label">Guest layout
+            <select class="select" id="subLayout" onchange="byId('spiritFields').hidden=this.value!=='spirits'">
+              ${Object.entries({'':'Use Design settings',list:'Product list',signature:'Signature cocktail cards',spirits:'Spirit collection',smoothies:'Smoothies'}).map(([v,label])=>`<option value="${v}" ${sub?.layout===v?'selected':''}>${label}</option>`).join('')}
+            </select>
+          </label>
+          <div class="lang-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+              <span class="field-label" style="margin:0;">Subcategory Extras (e.g. Main Courses Sauces +€2.00)</span>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="addExtraRow('','','','subcatExtrasList')">+ Add Extra</button>
+            </div>
+            <div id="subcatExtrasList"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:10px; margin-top:16px;">
+            ${sub ? `<button type="button" class="btn btn-danger" onclick="deleteSubcategory('${sub.id}')"><i class="fa-solid fa-trash"></i> Delete Subcategory</button>` : '<div></div>'}
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Subcategory</button>
+          </div>
+        </form>
+      `);
+      renderModalExtras('subcatExtrasList');
+
+      const previewId=newMenuId();
+      const editor=byId('subcatForm');
+      const readFields=()=>{
+        const names = collectLangInputs('subcat_name');
+        const autoSlug = sub?.slug || 'sub-'+previewId;
+        const extras = (state.modalExtras || []).filter(ex => ex.label?.en || ex.label?.el);
+        return {
+          layout: byId('subLayout').value,
+          dropdown: {auto:null,list:false,dropdown:true}[byId('subDisplay').value],
+          useIcon: byId('subArtMode').value==='icon',
+          introduction:collectLangInputs('spirit_intro'),art:byId('spiritArt').value.trim(),
+          category_id: document.getElementById('subcatCatId').value,
+          slug: autoSlug,
+          icon: document.getElementById('subcatIcon').value || 'fa-utensils',
+          name: names,
+          extras,
+          sort_order: parseInt(document.getElementById('subcatSort').value || '1', 10)
+        };
+      };
+      editor.previewDraft=doc=>{
+        const values=readFields();
+        const key=sub?.id;
+        const row=doc.subcategories.find(r=>r.id===key);
+        if(row) Object.assign(row,structuredClone(values));
+        else doc.subcategories.push({id:previewId,is_visible:true,...structuredClone(values)});
+        MenuContent.positionSection(doc.subcategories,row||doc.subcategories.at(-1));
+        doc.subcategories.sort((a,b)=>a.sort_order-b.sort_order);
+
+      };
+
+      document.getElementById('subcatForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const payload=readFields();
+        const res = sub
+          ? await draftRow('menu_subcategories','update',sub.id,payload)
+          : await draftRow('menu_subcategories','insert',null,payload);
+        if (res.error) return alert(res.error.message);
+        closeModal();
+        state.selectedCatId=payload.category_id;
+        state.selectedSubcatId='all';
+        showToast('Subcategory saved!');
+        await loadAllData();
+      };
+    }
+
+    async function deleteSubcategory(id) {
+      if (!confirm('Delete this subcategory? (Products inside will stay in the tab without a subcategory.)')) return;
+      const { error } = await draftRow('menu_subcategories','delete',id);
+      if (error) return alert(error.message);
+      if (state.selectedSubcatId === id) state.selectedSubcatId = 'all';
+      closeModal();
+      showToast('Subcategory deleted');
+      await loadAllData();
+    }
+
+    function renderItems() {
+      const cat = state.categories.find(c => c.id === state.selectedCatId);
+      const titleEl = document.getElementById('selectedCatTitle');
+      const metaEl = document.getElementById('selectedCatMeta');
+      const container = document.getElementById('itemsList');
+
+      if (!cat) {
+        titleEl.textContent = 'Select a Category';
+        metaEl.textContent = '';
+        container.innerHTML = '';
+        byId('bulkTools').replaceChildren();
+        return;
+      }
+      const selectedSub=state.subcategories.find(sub=>sub.id===state.selectedSubcatId);
+      titleEl.textContent = getLabel(cat.name)+(selectedSub?' / '+getLabel(selectedSub.name):'');
+      const q = (document.getElementById('itemSearchInput').value || '').toLowerCase();
+      const items = categoryGroups(cat).flatMap(group=>group.items).filter(i =>
+        (state.selectedSubcatId === 'all' || i.subcategory_id === state.selectedSubcatId) &&
+        (!q || JSON.stringify(i.name).toLowerCase().includes(q))
+      );
+      metaEl.textContent = `${cat.mode.toUpperCase()} · ${items.length} products · ${cat.is_visible ? 'Visible' : 'Hidden'}`;
+
+      renderBulkTools(items);
+      const card=item=>{
+        return `
+          <div data-kind="item" data-id="${item.id}" class="item-row ${!item.is_visible ? 'hidden-item' : ''}">
+            <input type="checkbox" class="product-select" aria-label="Select ${esc(getLabel(item.name))}" ${chosen.has(item.id)?'checked':''} onchange="chooseProduct('${item.id}',this.checked)">
+            ${dragGrip(item)}
+            ${item.image_url ? `<img src="${esc(item.image_url)}" class="item-thumb" alt="" onclick="openItemModal('${item.id}');byId('itemImg').focus()">` : ''}
+            <div class="item-main">
+              <div class="item-title-row">
+                <span class="item-name" role="button" tabindex="0" title="Click to rename" onkeydown="if(event.key==='Enter')this.click()" onclick="startInlineRename(this, '${item.id}')">${esc(getLabel(item.name))}</span>
+                ${item.favourite?'<span class="badge-pill">✦ Favourite</span>':''}
+                ${(item.badges || []).map(b => `<span class="badge-pill">${esc(b)}</span>`).join('')}
+                ${item.is_sold_out ? `<span class="badge-pill badge-soldout">Sold Out</span>` : ''}
+                ${!item.is_visible ? `<span class="badge-pill badge-hidden">Hidden</span>` : ''}
+              </div>
+              <div class="item-desc-preview" role="button" tabindex="0" onclick="openItemModal('${item.id}')" onkeydown="if(event.key==='Enter')this.click()">${esc(getLabel(item.description))}</div>
+            </div>
+            <div class="item-price-tag">${editablePrice(item)}</div>
+            <div class="item-actions">
+              <button class="btn btn-ghost btn-sm" title="Full Edit" aria-label="Edit ${esc(getLabel(item.name))}" onclick="openItemModal('${item.id}')">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button class="btn btn-ghost btn-sm" title="Hide / Show" aria-label="${item.is_visible?'Hide':'Show'} ${esc(getLabel(item.name))}" onclick="toggleItemVisibility('${item.id}', ${!item.is_visible})">
+                <i class="fa-solid ${item.is_visible ? 'fa-eye' : 'fa-eye-slash'}"></i>
+              </button>
+              <details class="section-more"><summary aria-label="More actions for ${esc(getLabel(item.name))}">•••</summary>
+                <div>
+                  <button onclick="toggleItemSoldOut('${item.id}', ${!item.is_sold_out})">${item.is_sold_out?'Make available':'Sold out'} in draft</button>
+                  <button onclick="openItemModal('${item.id}',true)">Duplicate</button>
+                  <button class="remove-product" onclick="deleteItem('${item.id}')">Delete</button>
+                </div>
+              </details>
+            </div>
+          </div>
+        `;
+      };
+      container.innerHTML=categoryGroups(cat).filter(g=>state.selectedSubcatId==='all'||g.sub?.id===state.selectedSubcatId)
+        .map(g=>groupBox(cat,g,items,card)).join('');
+    }
+
+    function startInlineRename(spanEl, itemId) {
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+      const currentName = getLabel(item.name);
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'inline-rename-input';
+      input.dataset.productId=itemId;
+      LiveEditor.follow('menu',item);
+      input.value = currentName;
+
+      let saved = false;
+      const commit = async () => {
+        if (saved) return;
+        saved = true;
+        const nextVal = input.value.trim();
+        if (!nextVal || nextVal === currentName) {
+          renderItems();
+          LiveEditor.changed();
+          return;
+        }
+        const updatedName = { ...(item.name || {}), en: nextVal };
+        if (!updatedName.el || updatedName.el === currentName) updatedName.el = nextVal;
+        const { error } = await draftRow('menu_items','update',itemId,{ name: updatedName });
+        if (error) {
+          alert(error.message);
+          renderItems();
+          return;
+        }
+        showToast('Product renamed!');
+        await loadAllData();
+      };
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); commit(); }
+        if (e.key === 'Escape') { saved = true; renderItems(); LiveEditor.changed(); }
+      });
+      input.addEventListener('blur', commit);
+
+      spanEl.replaceWith(input);
+      input.focus();
+      input.select();
+    }
+
+    async function toggleCategoryVisibility(id, nextVal) {
+      const { error } = await draftRow('menu_categories','update',id,{ is_visible: nextVal });
+      if (error) return alert(error.message);
+      showToast(nextVal ? 'Category visible' : 'Category hidden');
+      await loadAllData();
+    }
+
+    async function toggleItemVisibility(id, nextVal) {
+      const { error } = await draftRow('menu_items','update',id,{ is_visible: nextVal });
+      if (error) return alert(error.message);
+      showToast(nextVal ? 'Product visible' : 'Product hidden');
+      await loadAllData();
+    }
+
+    async function toggleItemSoldOut(id, nextVal) {
+      const { error } = await draftRow('menu_items','update',id,{ is_sold_out: nextVal });
+      if (error) return alert(error.message);
+      showToast(nextVal ? 'Sold out in draft' : 'Available in draft');
+      await loadAllData();
+    }
+
+    async function deleteItem(id) {
+      if (!confirm('Delete this product permanently?')) return;
+      const { error } = await draftRow('menu_items','delete',id);
+      if (error) return alert(error.message);
+      showToast('Product deleted');
+      await loadAllData();
+    }
+
+    // CATEGORY MODAL (Visual Icon Picker + Auto Slug + Category-level Extras)
+    function openCategoryModal(id = null) {
+      const cat = id ? state.categories.find(c => c.id === id) : null;
+      const selectedIcon = cat?.icon || 'fa-utensils';
+      state.modalExtras = cat?.extras?.length ? JSON.parse(JSON.stringify(cat.extras)) : [];
+      openModal(cat ? 'Edit Category' : 'Add New Category', `
+        <form id="catForm">
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label">Menu Section</label>
+              <select class="select" id="catMode">
+                <option value="food" ${cat?.mode === 'food' ? 'selected' : ''}>Food</option>
+                <option value="drinks" ${cat?.mode === 'drinks' ? 'selected' : ''}>Drinks</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Display Order</label>
+              <input class="input" type="number" id="catSort" value="${cat?.sort_order ?? (state.categories.length + 1)}">
+            </div>
+          </div>
+          <label class="field-label">Choose Icon</label>
+          ${iconPicker('catIcon',selectedIcon)}
+          <label class="field-label">Category Name</label>
+          ${buildLangInputs('cat_name', cat?.name || {})}
+          <label class="field-label">Optional Subtitle / Time Note</label>
+          ${buildLangInputs('cat_sub', cat?.subtitle || {}, false, false)}
+          <div class="lang-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+              <span class="field-label" style="margin:0;">Category Extras (e.g. Sauces +€2.00)</span>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="addExtraRow('','','','catExtrasList')">+ Add Extra</button>
+            </div>
+            <div id="catExtrasList"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:10px; margin-top:16px;">
+            ${cat ? `<button type="button" class="btn btn-danger" onclick="deleteCategory('${cat.id}')"><i class="fa-solid fa-trash"></i> Delete Category</button>` : '<div></div>'}
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Category</button>
+          </div>
+        </form>
+      `);
+      renderModalExtras('catExtrasList');
+
+      const previewId=newMenuId();
+      const editor=byId('catForm');
+      const readFields=()=>{
+        const names = collectLangInputs('cat_name');
+        const autoSlug = cat?.slug || 'cat-'+previewId;
+        const extras = (state.modalExtras || []).filter(ex => ex.label?.en || ex.label?.el);
+        return {
+          mode: document.getElementById('catMode').value,
+          sort_order: parseInt(document.getElementById('catSort').value || '0', 10),
+          icon: document.getElementById('catIcon').value || 'fa-utensils',
+          slug: autoSlug,
+          name: names,
+          subtitle: collectLangInputs('cat_sub'),
+          extras
+        };
+      };
+      editor.previewDraft=doc=>{
+        const values=readFields();
+        const key=cat?.id;
+        const row=doc.categories.find(r=>r.id===key);
+        if(row) Object.assign(row,structuredClone(values));
+        else doc.categories.push({id:previewId,is_visible:true,...structuredClone(values)});
+        doc.categories.sort((a,b)=>a.sort_order-b.sort_order);
+
+      };
+
+      document.getElementById('catForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const payload=readFields();
+        const res = cat
+          ? await draftRow('menu_categories','update',cat.id,payload)
+          : await draftRow('menu_categories','insert',null,payload);
+        if (res.error) return alert(res.error.message);
+        closeModal();
+        state.selectedCatId=res.data.id;
+        state.selectedSubcatId='all';
+        showToast('Category saved!');
+        await loadAllData();
+      };
+    }
+
+
+    async function deleteCategory(id) {
+      if (!confirm('Delete this category AND all products inside it?')) return;
+      const { error } = await draftRow('menu_categories','delete',id);
+      if (error) return alert(error.message);
+      if (state.selectedCatId === id) state.selectedCatId = null;
+      closeModal();
+      showToast('Category deleted');
+      await loadAllData();
+    }
+
+    // PRODUCT MODAL (Visual Variants Builder + Mandatory Price + Checkboxes)
+    function renderModalVariants() {
+      const wrap = document.getElementById('variantsBuilderList');
+      if (!wrap) return;
+      byId('itemPrice').readOnly=!!state.modalVariants.length;
+      byId('priceLabel').innerHTML=state.modalVariants.length?'First option (€) · <button class="link-price" type="button" onclick="productPanel(1)">Edit sizes &amp; prices</button>':'Price (€)';
+      if(state.modalVariants.length) byId('itemPrice').value=state.modalVariants[0].price;
+      if (state.modalVariants.length === 0) {
+        wrap.innerHTML = `<p style="font-size:12.5px; color:var(--muted);">No sizes added. Set the base price under Product.</p>`;
+        return;
+      }
+      wrap.innerHTML = state.modalVariants.map((v, idx) => `
+        <div class="variant-row">
+          ${optionLabels("modalVariants",idx,v)}
+          <input class="input" type="number" step="0.01" min="0" required placeholder="€" value="${v.price ?? 0}" aria-label="Option price" oninput="state.modalVariants[${idx}].price=Number(this.value); if(!${idx}) byId('itemPrice').value=this.value">
+          <button type="button" class="btn btn-danger btn-sm" onclick="removeVariantRow(${idx})"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      `).join('');
+    }
+
+    function addVariantRow(elLabel = '', enLabel = '', price = 0, icon = '') {
+      state.modalVariants.push({ label: { el: elLabel, en: enLabel }, icon, price });
+      renderModalVariants();
+    }
+
+    function addWineGlassBottlePreset() {
+      state.modalVariants = [
+        { label: { el: 'Ποτήρι', en: 'Glass', de: 'Glas', fr: 'Verre', it: 'Calice' }, icon: 'fa-wine-glass', price: Number(document.getElementById('itemPrice').value || 6) },
+        { label: { el: 'Μπουκάλι', en: 'Bottle', de: 'Flasche', fr: 'Bouteille', it: 'Bottiglia' }, icon: 'fa-wine-bottle', price: 24 }
+      ];
+      renderModalVariants();
+    }
+
+    function removeVariantRow(idx) {
+      state.modalVariants.splice(idx, 1);
+      renderModalVariants();
+    }
+
+    function populateItemSubcatSelect(catId, selectedSubId = '') {
+      const sel = document.getElementById('itemSubcatId');
+      if (!sel) return;
+      const subs = state.subcategories.filter(s => s.category_id === catId);
+      sel.innerHTML = `<option value="">None (Top of Tab)</option>` +
+        subs.map(s => `<option value="${s.id}" ${s.id === selectedSubId ? 'selected' : ''}>${esc(getLabel(s.name))}</option>`).join('');
+    }
+
+    function openItemModal(id = null, duplicate=false) {
+      const item = id ? state.items.find(i => i.id === id) : null;
+      const initialCatId = item?.category_id || state.selectedCatId;
+      const initialSubId = item ? item.subcategory_id || '' : (state.selectedSubcatId !== 'all' ? state.selectedSubcatId : '');
+      state.modalVariants = item?.variants?.length ? JSON.parse(JSON.stringify(item.variants)) : [];
+      state.modalExtras = item?.extras?.length ? JSON.parse(JSON.stringify(item.extras)) : [];
+      const catOptions = state.categories.map(c =>
+        `<option value="${c.id}" ${initialCatId === c.id ? 'selected' : ''}>${esc(c.mode.toUpperCase())} — ${esc(getLabel(c.name))}</option>`
+      ).join('');
+      const hasBadge = (b) => (item?.badges || []).includes(b) ? 'checked' : '';
+
+      openModal(duplicate ? 'Duplicate Product' : item ? 'Edit Product' : 'Add New Product', `
+        <form id="itemForm">
+          <nav class="product-tabs" aria-label="Product editor">
+            ${['Product','Options','Availability'].map((name,i)=>`<button type="button" aria-pressed="${!i}" onclick="productPanel(${i})">${name}</button>`).join('')}
+          </nav>
+          <section data-product-panel>
+          <div class="grid-2 product-category">
+            <div class="field-group">
+              <label class="field-label">Category</label>
+              <select class="select" id="itemCatId" required onchange="productCategoryChanged(this.value)">${catOptions}</select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Subcategory</label>
+              <select class="select" id="itemSubcatId"></select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label"><span id="priceLabel">Price (€)</span></label>
+            <input class="input" type="number" step="0.01" min="0" id="itemPrice" value="${item?.price ?? ''}" placeholder="e.g. 9.50">
+          </div>
+
+
+          <label class="field-label">Product name</label>
+          ${buildLangInputs('item_name', item?.icon_url?{el:item.name.en,...item.name}:item?.name||{})}
+
+          <label class="check-pill"><input type="checkbox" id="itemFavourite" ${item?.favourite?'checked':''}> ✦ Saloon Favourite</label>
+          <label class="field-label">Description &amp; ingredients</label>
+          ${buildLangInputs('item_desc', item?.description || {}, true, false)}
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label">Product photo · URL or filename</label>
+              <input class="input" type="text" id="itemImg" value="${esc(item?.image_url || '')}" placeholder="Optional URL or filename" oninput="updateImgPreview('itemImg','itemImgPreview')">
+              <div id="itemImgPreview"></div>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Upload a replacement</label>
+              <input class="input" type="file" id="itemImgFile" accept="image/*" onchange="uploadMenuImage('itemImgFile','itemImg','itemImgPreview')">
+            </div>
+          </div>
+          </section>
+          <section data-product-panel hidden>
+          <div class="lang-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+              <span class="field-label" style="margin:0;">Sizes &amp; prices</span>
+              <div class="tools">
+                <button type="button" class="btn btn-ghost btn-sm" onclick="addWineGlassBottlePreset()">🍷 Glass &amp; Bottle</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="addVariantRow()">+ Add Option</button>
+              </div>
+            </div>
+            <div id="variantsBuilderList"></div>
+          </div>
+
+          <div class="lang-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+              <span class="field-label" style="margin:0;">Extras &amp; flavours · use €0 for free options</span>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="addExtraRow('','','','itemExtrasList')">+ Add Extra / Flavor</button>
+            </div>
+            <div id="itemExtrasList"></div>
+          </div>
+
+
+          ${profileFields(item,initialCatId)}
+
+          <details class="lang-box" ${item?.icon_url?'open':''}>
+            <summary>Cocktail flavour &amp; fallback icon</summary>
+            <label>Icon shown only without a photo<input class="input" type="text" id="itemIconUrl" value="${esc(item?.icon_url||'')}" placeholder="behind_her_eyes.png"></label>
+            <label class="field-label">Taste label</label>
+            ${buildLangInputs('item_taste',item?.taste||{},false,false)}
+          </details>
+
+
+          <details class="lang-box"><summary>Badges &amp; labels</summary>
+          <label class="field-label">Badges</label>
+          <div class="check-pills">
+            <label class="check-pill"><input type="checkbox" class="badge-chk" value="V" ${hasBadge('V')}> Vegetarian (V)</label>
+            <label class="check-pill"><input type="checkbox" class="badge-chk" value="CHEF" ${hasBadge('CHEF')}> Chef’s Choice</label>
+            <label class="check-pill"><input type="checkbox" class="badge-chk" value="BEST_SELLER" ${hasBadge('BEST_SELLER')}> ★ Best Seller</label>
+            <label class="check-pill"><input type="checkbox" class="badge-chk" value="SPICY" ${hasBadge('SPICY')}> 🌶 Spicy</label>
+            <label class="check-pill"><input type="checkbox" class="badge-chk" value="NEW" ${hasBadge('NEW')}> New</label>
+          </div>
+
+
+          <label class="field-group">Additional badges (comma separated)
+            <input id="customBadges" class="input" value="${esc((item?.badges||[]).filter(b=>!['V','SPICY','BEST_SELLER','NEW','CHEF'].includes(b)).join(', '))}">
+          </label>
+
+          </details>
+          ${productOptions(item)}
+          </section>
+          <section data-product-panel hidden>
+          <div class="grid-2" style="align-items:center;">
+            <div class="field-group">
+              <label class="field-label">Order</label>
+              <input class="input" type="number" id="itemSort" value="${item?.sort_order ?? 1}">
+            </div>
+            <div style="display:flex; gap:18px; align-items:center; padding-top:8px;">
+              <label style="display:flex; align-items:center; gap:7px; font-size:14px; font-weight:600;">
+                <input type="checkbox" id="itemVisible" ${item?.is_visible !== false ? 'checked' : ''}> Visible
+              </label>
+              <label style="display:flex; align-items:center; gap:7px; font-size:14px; font-weight:600;">
+                <input type="checkbox" id="itemSoldOut" ${item?.is_sold_out ? 'checked' : ''}> Sold Out
+              </label>
+            </div>
+          </div>
+
+
+          ${servingHours(item)}
+          <p>These changes take effect after publishing. For immediate changes, use Menu → Live availability.</p>
+          </section>
+          <div class="form-actions"><button type="button" class="btn btn-ghost" onclick="dismissEditor()">Cancel</button>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save to draft</button>
+          </div>
+        </form>
+      `);
+
+      byId('itemForm').addEventListener('invalid',e=>{
+        const group=e.target.closest('details');
+        if(group) group.open=true;
+        const panel=e.target.closest('[data-product-panel]');
+        if(panel) productPanel([...byId('itemForm').querySelectorAll('[data-product-panel]')].indexOf(panel));
+      },true);
+      showProfileFields();
+      populateItemSubcatSelect(initialCatId, initialSubId);
+      renderModalVariants();
+      renderModalExtras('itemExtrasList');
+      updateImgPreview('itemImg', 'itemImgPreview');
+
+      const previewId=newMenuId();
+      const editor=byId('itemForm');
+      const readFields=()=>{
+        const priceRaw=byId('itemPrice').value;
+        const badges = [...document.querySelectorAll('.badge-chk:checked')].map(c => c.value);
+        badges.push(...byId('customBadges').value.split(',').map(s=>s.trim()).filter(Boolean));
+        const variants = state.modalVariants;
+        const extras = (state.modalExtras || []).filter(ex => ex.label?.en || ex.label?.el);
+        return {
+          ...itemPreferences(),
+          ...collectProfile(item),
+          favourite:byId("itemFavourite").checked,
+          taste:collectLangInputs('item_taste'),
+          icon_url:byId('itemIconUrl').value.trim(),
+          category_id: document.getElementById('itemCatId').value,
+          subcategory_id: document.getElementById('itemSubcatId').value || null,
+          name: collectLangInputs('item_name'),
+          description: collectLangInputs('item_desc'),
+          price: variants.length ? Number(variants[0].price) : parseFloat(priceRaw),
+          variants,
+          extras,
+          image_url: document.getElementById('itemImg').value.trim() || null,
+          badges,
+          sort_order: parseInt(document.getElementById('itemSort').value || '1', 10),
+          is_visible: document.getElementById('itemVisible').checked,
+          is_sold_out: document.getElementById('itemSoldOut').checked
+        };
+      };
+      editor.previewDraft=doc=>{
+        const values=readFields();
+        const key=duplicate?null:item?.id;
+        const row=doc.items.find(r=>r.id===key);
+        if(row) Object.assign(row,structuredClone(values));
+        else doc.items.push({id:previewId,is_visible:true,...structuredClone(values)});
+        doc.items.sort((a,b)=>a.sort_order-b.sort_order);
+        const cat=doc.categories.find(c=>c.id===values.category_id);
+        if(cat&&(!editor.shown||editor.shown!==cat.id)) {
+          editor.shown=cat.id;
+          LiveEditor.follow('menu',{category_id:cat.id,id:key||previewId});
+        }
+        if(byId('itemPair').value) (doc.pairings??=[]).push({source:key||previewId,target:byId('itemPair').value});
+      };
+      editor.dataset.product=duplicate?'':item?.id||'';
+      simplifyProduct(editor,item,duplicate);
+      document.getElementById('itemForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const {from,until}=itemPreferences();
+        if (!!from!==!!until || (from && from===until)) {
+          productPanel(2);
+          return alert('Enter both serving times or leave both blank.');
+        }
+        const priceRaw = document.getElementById('itemPrice').value.trim();
+        if(state.modalVariants.some(v=>!getLabel(v.label)?.trim())) {
+          productPanel(1);
+          return alert('Name each size or remove blank options.');
+        }
+        if (!state.modalVariants.length && (priceRaw === '' || isNaN(parseFloat(priceRaw)))) {
+          productPanel(0);
+          return alert('A product must have a valid numeric price.');
+        }
+        const payload=readFields();
+        const pair=byId('itemPair').value;
+        const res = item && !duplicate
+          ? await draftRow('menu_items','update',item.id,payload,pair)
+          : await draftRow('menu_items','insert',null,payload,pair);
+        if (res.error) return alert(res.error.message);
+        state.selectedCatId=payload.category_id;
+        state.selectedSubcatId=payload.subcategory_id || 'all';
+        closeModal();
+        showToast('Product saved!');
+        await loadAllData();
+      };
+    }
+
+    // =========================================================================
+    function renderCombos() {
+      const container=byId('discoverCombos');
+      if (state.combos.length === 0) {
+        container.innerHTML = `<div class="card"><p style="color:var(--muted);">No combos or discover cards yet.</p></div>`;
+        return;
+      }
+      container.innerHTML = state.combos.map(c => `
+        <div data-order-key="${esc(c.id)}" class="item-row ${!c.is_visible ? 'hidden-item' : ''}">
+          <button type="button" class="grip" aria-label="Reorder ${esc(getLabel(c.title))}"><i class="fa-solid fa-grip-vertical"></i></button>
+          ${c.image_url ? `<img src="${esc(c.image_url)}" class="item-thumb" alt="">` : ''}
+          <div class="item-main">
+            <div class="item-title-row">
+              <span class="badge-pill">${esc(c.card_type.toUpperCase())}</span>
+              <span class="item-name">${esc(getLabel(c.title))}</span>
+              ${!c.is_visible ? `<span class="badge-pill badge-hidden">Hidden</span>` : ''}
+            </div>
+            <div class="item-desc-preview">${esc(getLabel(c.subtitle))} — ${esc(getLabel(c.description))}</div>
+          </div>
+          <div class="item-price-tag">
+            ${c.price != null ? '€' + Number(c.price).toFixed(2) : ''}
+            ${c.original_price != null ? `<span style="text-decoration:line-through; color:var(--muted); font-size:12px; margin-left:4px;">€${Number(c.original_price).toFixed(2)}</span>` : ''}
+          </div>
+          <div class="item-actions">
+            <button class="btn btn-ghost btn-sm" onclick="toggleComboVisibility('${c.id}', ${!c.is_visible})">
+              <i class="fa-solid ${c.is_visible ? 'fa-eye' : 'fa-eye-slash'}"></i>
+            </button>
+            <button class="btn btn-ghost btn-sm" onclick="openComboModal('${c.id}')"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-danger btn-sm" onclick="deleteCombo('${c.id}')"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function toggleComboVisibility(id, nextVal) {
+      const { error } = await draftRow('discover_combos','update',id,{ is_visible: nextVal });
+      if (error) return alert(error.message);
+      showToast(nextVal ? 'Visible in Discover' : 'Hidden from Discover');
+      await loadAllData();
+    }
+
+    async function deleteCombo(id) {
+      if (!confirm('Delete this Discover combo/card?')) return;
+      const { error } = await draftRow('discover_combos','delete',id);
+      if (error) return alert(error.message);
+      showToast('Combo deleted');
+      await loadAllData();
+    }
+
+    function openComboModal(id = null) {
+      const c = id ? state.combos.find(x => x.id === id) : null;
+      openModal(c ? 'Edit Discover Card / Combo' : 'New Discover Card / Combo', `
+        <form id="comboForm">
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label">Card Type</label>
+              <select class="select" id="comboType">
+                <option value="combo" ${c?.card_type === 'combo' ? 'selected' : ''}>Combo Deal</option>
+                <option value="spotlight" ${c?.card_type === 'spotlight' ? 'selected' : ''}>Spotlight / Featured</option>
+                <option value="promo" ${c?.card_type === 'promo' ? 'selected' : ''}>Promo</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Card Color Theme</label>
+              <select class="select" id="comboStyle">
+                <option value="warm" ${c?.accent_style === 'warm' || !c ? 'selected' : ''}>Warm Sand</option>
+                <option value="dark" ${c?.accent_style === 'dark' ? 'selected' : ''}>Dark Espresso</option>
+                <option value="default" ${c?.accent_style === 'default' ? 'selected' : ''}>Classic Cream</option>
+              </select>
+            </div>
+          </div>
+          <label class="field-label">Title</label>
+          ${buildLangInputs('combo_title', c?.title || {})}
+          <label class="field-label">Subtitle</label>
+          ${buildLangInputs('combo_sub', c?.subtitle || {}, false, false)}
+          <label class="field-label">Description</label>
+          ${buildLangInputs('combo_desc', c?.description || {}, true, false)}
+          <label class="field-label">Badge (e.g. Combo Deal, Best Seller)</label>
+          ${buildLangInputs('combo_badge', c?.badge || {}, false, false)}
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label">Combo Price (€) *</label>
+              <input class="input" type="number" step="0.01" min="0" required id="comboPrice" value="${c?.price ?? ''}">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Original Price (€, optional)</label>
+              <input class="input" type="number" step="0.01" min="0" id="comboOrigPrice" value="${c?.original_price ?? ''}">
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label">Optional Photo URL</label>
+              <input class="input" type="text" id="comboImg" value="${esc(c?.image_url || '')}" placeholder="Leave blank for clean style">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Or Upload Photo</label>
+              <input class="input" type="file" id="comboImgFile" accept="image/*" onchange="uploadMenuImage('comboImgFile','comboImg')">
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label">Click Jumps To Category (optional)</label>
+              <select class="select" id="comboTarget">
+                ${targetOptions(c?.target_category_slug)}
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Display Order</label>
+              <input class="input" type="number" id="comboSort" value="${c?.sort_order ?? (state.combos.length + 1)}">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" style="margin-top:10px;"><i class="fa-solid fa-floppy-disk"></i> Save Combo</button>
+        </form>
+      `);
+
+      const previewId=newMenuId();
+      const editor=byId('comboForm');
+      const readFields=()=>{
+        const p = document.getElementById('comboPrice').value.trim();
+        const op = document.getElementById('comboOrigPrice').value.trim();
+        return {
+          card_type: document.getElementById('comboType').value,
+          accent_style: document.getElementById('comboStyle').value,
+          title: collectLangInputs('combo_title'),
+          subtitle: collectLangInputs('combo_sub'),
+          description: collectLangInputs('combo_desc'),
+          badge: collectLangInputs('combo_badge'),
+          price: parseFloat(p),
+          original_price: op === '' ? null : parseFloat(op),
+          image_url: document.getElementById('comboImg').value.trim() || null,
+          target_category_slug: document.getElementById('comboTarget').value || null,
+          sort_order: parseInt(document.getElementById('comboSort').value || '1', 10)
+        };
+      };
+      editor.previewDraft=doc=>{
+        const values=readFields();
+        const key=c?.id;
+        const row=doc.combos.find(r=>r.id===key);
+        if(row) Object.assign(row,structuredClone(values));
+        else doc.combos.push({id:previewId,is_visible:true,...structuredClone(values)});
+        doc.combos.sort((a,b)=>a.sort_order-b.sort_order);
+
+      };
+
+      document.getElementById('comboForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const payload=readFields();
+        const res = c
+          ? await draftRow('discover_combos','update',c.id,payload)
+          : await draftRow('discover_combos','insert',null,payload);
+        if (res.error) return alert(res.error.message);
+        closeModal();
+        showToast('Discover card saved!');
+        await loadAllData();
+      };
+    }
+
+    // =========================================================================
+    // 4. ALL SITE TEXTS
+    // =========================================================================
+    const textDrafts=new Map();
+    document.getElementById('textsList').oninput=e=>{
+      const key=e.target.dataset.textKey;
+      const values=textDrafts.get(key) || {...state.texts.find(t=>t.key===key).translations};
+      values[e.target.dataset.lang]=e.target.value;
+      textDrafts.set(key,values);
+    };
+    function renderTexts() {
+      const area=byId('textSection');
+      if (area.options.length===1) {
+        area.add(new Option('Discover page','@discover'));
+        for (const section of new Set(state.texts.map(t=>t.section))) area.add(new Option(section,section));
+      }
+      const discoverOnly=area.value==='@discover'?discoverTextKeys():null;
+      const q = (document.getElementById('textSearchInput').value || '').toLowerCase();
+      const filtered = state.texts.filter(t=>discoverOnly?discoverOnly.has(t.key):!area.value || area.value===t.section).filter(t =>
+        !q || t.key.toLowerCase().includes(q) || t.description.toLowerCase().includes(q) || JSON.stringify(t.translations).toLowerCase().includes(q)
+      );
+      document.getElementById('textsList').innerHTML = filtered.map(t => `
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:10px; flex-wrap:wrap;">
+            <div>
+              <span class="badge-pill">${esc(t.section.toUpperCase())}</span>
+              <strong style="margin-left:6px;">${esc(t.description || t.key)}</strong>
+            </div>
+            <button class="btn btn-olive btn-sm" onclick="saveSiteText('${esc(t.key)}')"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+          </div>
+          <div class="lang-box" style="margin-bottom:0;">
+            ${state.languages.map(l => `
+              <div class="lang-box-row">
+                <span class="lang-tag">${esc(l.flag)} ${esc(l.label)}</span>
+                <textarea class="textarea" rows="2" data-text-key="${esc(t.key)}" data-lang="${l.code}">${esc((textDrafts.get(t.key)||t.translations)?.[l.code]||'')}</textarea>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function saveSiteText(key) {
+      if(studio.role==='owner'&&textDrafts.has(key)) return LiveEditor.save();
+      const translations = {};
+      document.querySelectorAll(`[data-text-key="${key}"]`).forEach(el => {
+        const v = el.value.trim();
+        if (v) translations[el.dataset.lang] = v;
+      });
+      const t=state.texts.find(row=>row.key===key);
+      if (!Object.keys(translations).length && key!=='footer_hours') return alert('Enter at least one translation.');
+      const {error}=await draftRow('site_texts','upsert',key,{key,section:t.section,description:t.description,translations,updated_at:new Date().toISOString()});
+      if (error) return alert(error.message);
+      t.translations=translations;
+      t.published=true;
+      textDrafts.delete(key);
+      showToast('Sentence saved to draft');
+    }
+
+    function renderLanguages() {
+      document.getElementById('languagesList').innerHTML = state.languages.map(l => `
+        <div data-order-key="${esc(l.code)}" class="item-row ${!l.is_visible ? 'hidden-item' : ''}">
+          <button type="button" class="grip" aria-label="Reorder ${esc(l.label)}"><i class="fa-solid fa-grip-vertical"></i></button>
+          <div class="item-main">
+            <div class="item-title-row">
+              <span style="font-size:20px;">${esc(l.flag)}</span>
+              <span class="item-name">${esc(l.native_name)} (${esc(l.label)})</span>
+              ${l.is_mandatory ? `<span class="badge-pill" style="background:#dcebd7; color:#2e5c24;">Mandatory</span>` : ''}
+              ${!l.is_visible ? `<span class="badge-pill badge-hidden">Hidden</span>` : ''}
+            </div>
+          </div>
+          <div class="item-actions">
+            <button class="btn btn-ghost btn-sm" onclick="openLanguageModal('${l.code}')">Edit</button>
+            ${l.is_mandatory
+              ? `<span style="font-size:12px; color:var(--muted);">Always Active</span>`
+              : `
+                <button class="btn btn-ghost btn-sm" onclick="toggleLangVisibility('${esc(l.code)}', ${!l.is_visible})">
+                  <i class="fa-solid ${l.is_visible ? 'fa-eye' : 'fa-eye-slash'}"></i> ${l.is_visible ? 'Hide' : 'Show'}
+                </button>
+                <button class="btn btn-danger btn-sm" onclick="deleteLanguage('${esc(l.code)}')">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              `
+            }
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function toggleLangVisibility(code, nextVal) {
+      const { error } = await draftRow('languages','update',code,{ is_visible: nextVal });
+      if (error) return alert(error.message);
+      showToast(nextVal ? 'Language enabled' : 'Language hidden');
+      await loadAllData();
+    }
+
+    async function deleteLanguage(code) {
+      if (!confirm(`Remove language "${code}"?`)) return;
+      const { error } = await draftRow('languages','delete',code);
+      if (error) return alert(error.message);
+      showToast('Language removed');
+      await loadAllData();
+    }
+
+    function openLanguageModal(code) {
+      const current=state.languages.find(l=>l.code===code);
+      openModal(current?'Edit Language':'Add New Language', `
+        <form id="langForm">
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label">Code (e.g. nl, es, pl)</label>
+              <input class="input" type="text" id="langCode" pattern="[a-zA-Z]{2,3}(-[a-zA-Z]{2})?" required maxlength="6">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Button Label (e.g. NL)</label>
+              <input class="input" type="text" id="langLabel" required maxlength="6">
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label">Language Name</label>
+              <input class="input" type="text" id="langName" required placeholder="Nederlands">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Flag Emoji</label>
+              <input class="input" type="text" id="langFlag" placeholder="🇳🇱">
+            </div>
+          </div>
+          <label class="field-group">Display order<input type="number" class="input" id="langOrder" required value="${current?.sort_order ?? state.languages.length+1}"></label>
+          <button type="submit" class="btn btn-primary btn-full">Save Language</button>
+        </form>
+      `);
+      if (current) {
+        byId('langCode').value=code;
+        byId('langCode').readOnly=true;
+        byId('langLabel').value=current.label;
+        byId('langName').value=current.native_name;
+        byId('langFlag').value=current.flag || '';
+      }
+      document.getElementById('langForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const values = {
+          code: document.getElementById('langCode').value.trim().toLowerCase(),
+          label: document.getElementById('langLabel').value.trim().toUpperCase(),
+          native_name: document.getElementById('langName').value.trim(),
+          flag: document.getElementById('langFlag').value.trim(),
+          sort_order: Number(byId('langOrder').value)
+        };
+        const {error}=await draftRow('languages',current?'update':'insert',code,values);
+        if (error) return alert(error.message);
+        closeModal();
+        showToast('Language saved!');
+        await loadAllData();
+      };
+    }
+
+    // =========================================================================
+    // 6. SITE SETTINGS
+    // =========================================================================
+    function renderSettings() {
+      const s = state.settings || {};
+      const toggleRow = (id, label, checked) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--dark-sand);">
+          <label for="${id}" style="font-weight:600; font-size:14px;">${label}</label>
+          <label class="switch"><input type="checkbox" id="${id}" ${checked ? 'checked' : ''}><span class="slider"></span></label>
+        </div>
+      `;
+
+      document.getElementById('settingsFormWrap').innerHTML = `
+        <div class="card">
+          <div class="card-header"><span class="card-title">Experience &amp; Toggles</span></div>
+          ${Object.entries(Service.features).map(([k,label])=>toggleRow('feature_'+k,label,s[k]!==false)).join('')}
+          ${toggleRow('set_analytics','Collect anonymous usage counts',s.analytics===true)}
+          ${toggleRow('set_show_snow', 'Show Winter Snowfall Effect', s.show_snow)}
+          ${toggleRow('set_show_winter_badge', 'Show Seasonal Edition Badge', s.show_winter_badge)}
+          ${toggleRow('set_show_announce_bar', 'Show Top Announcement Banner', s.show_announce_bar)}
+          ${toggleRow('set_show_food', 'Enable Food Section', s.show_food_section !== false)}
+          ${toggleRow('set_show_drinks', 'Enable Drinks Section', s.show_drinks_section !== false)}
+          ${toggleRow('set_show_quiz', 'Show Cocktail Quiz in Discover', s.show_cocktail_quiz !== false)}
+          ${toggleRow('set_show_sunset', 'Show Sunset Timer Card', s.show_sunset_timer !== false)}
+          ${toggleRow('set_show_spotify', 'Show Spotify Card', s.show_spotify_card !== false)}
+          <div class="grid-2" style="margin-top:14px;">
+            <div class="field-group">
+              <label class="field-label">Default Tab</label>
+              <select class="select" id="set_default_mode">
+                <option value="food" ${s.default_mode === 'food' ? 'selected' : ''}>Food</option>
+                <option value="drinks" ${s.default_mode === 'drinks' ? 'selected' : ''}>Drinks</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Default Theme</label>
+              <select class="select" id="set_default_theme">
+                <option value="auto" ${s.default_theme === 'auto' ? 'selected' : ''}>Auto</option>
+                <option value="light" ${s.default_theme === 'light' ? 'selected' : ''}>Light</option>
+                <option value="dark" ${s.default_theme === 'dark' ? 'selected' : ''}>Dark</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Business Info &amp; Links</span></div>
+          <div class="field-group">
+            <label class="field-label">Announcement Click Target</label>
+            <select class="select" id="set_announce_target">${targetOptions(s.announce_target,null)}</select>
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label">Wi-Fi Name</label>
+              <input class="input" type="text" id="set_wifi_name" value="${esc(s.wifi_name || '')}">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Wi-Fi Password</label>
+              <input class="input" type="text" id="set_wifi_pass" value="${esc(s.wifi_password || '')}">
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Phone Number</label>
+            <input class="input" type="text" id="set_phone" placeholder="No default phone number" value="${esc(s.phone || '')}">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Instagram URL</label>
+            ${businessLink('set_ig','instagram_url',s.instagram_url)}
+          </div>
+          <div class="field-group">
+            <label class="field-label">Google Maps URL</label>
+            <input class="input" type="url" id="set_maps" placeholder="No default link" value="${esc(s.maps_url || '')}">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Spotify Playlist URL</label>
+            ${businessLink('set_spotify','spotify_url',s.spotify_url)}
+          </div>
+        </div>
+      `;
+    }
+
+    function collectSettings() {
+      return {
+        ...Object.fromEntries(Object.keys(Service.features).map(k=>[k,byId('feature_'+k).checked])),
+        analytics: byId('set_analytics').checked,
+        show_snow: document.getElementById('set_show_snow').checked,
+        show_winter_badge: document.getElementById('set_show_winter_badge').checked,
+        show_announce_bar: document.getElementById('set_show_announce_bar').checked,
+        show_food_section: document.getElementById('set_show_food').checked,
+        show_drinks_section: document.getElementById('set_show_drinks').checked,
+        show_cocktail_quiz: document.getElementById('set_show_quiz').checked,
+        show_sunset_timer: document.getElementById('set_show_sunset').checked,
+        show_spotify_card: document.getElementById('set_show_spotify').checked,
+        default_mode: document.getElementById('set_default_mode').value,
+        default_theme: document.getElementById('set_default_theme').value,
+        announce_target: document.getElementById('set_announce_target').value.trim() || 's0',
+        wifi_name: document.getElementById('set_wifi_name').value.trim(),
+        wifi_password: document.getElementById('set_wifi_pass').value.trim(),
+        phone: document.getElementById('set_phone').value.trim(),
+        instagram_url: overrideValue(byId('set_ig')),
+        maps_url: document.getElementById('set_maps').value.trim(),
+        spotify_url: overrideValue(byId('set_spotify')),
+        updated_at: new Date().toISOString()
+      };
+    }
+    async function saveSettings() {
+      if(studio.role==='owner'&&settingsDirty) return LiveEditor.save();
+      const payload=collectSettings();
+      if (!payload.show_food_section && !payload.show_drinks_section) return alert('Keep at least one menu enabled.');
+      if (!payload['show_'+payload.default_mode+'_section']) payload.default_mode=payload.show_food_section?'food':'drinks';
+      const {error}=await draftRow('site_settings','update',1,payload);
+      if (!error) settingsDirty=false;
+      if (error) return alert(error.message);
+      showToast('Site settings saved!');
+      await loadAllData();
+    }
+
+  </script>
+  <script src="admin-content.js"></script>
+  <script src="admin-layout.js"></script>
+  <script src="studio.js"></script>
+  <script src="products.js"></script>
+  <script src="admin-service.js"></script>
+  <script src="admin-events.js"></script>
+  <script src="admin-discover.js"></script>
+  <script src="admin-workspace.js"></script>
+  <script src="admin-live.js"></script>
+  <script src="../reservations.js"></script>
+  <script>
+    initAuth();
+  </script>
+</body>
+</html>

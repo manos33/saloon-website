@@ -1,612 +1,340 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Saloon Beach Bar | Bohemian Luxury in Mastichari, Kos</title>
-    <link rel="icon" type="image/png" href="images/favicon.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="images/logotab.png">
-
-    <!-- Preconnect for performance -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link rel="stylesheet" href="styles.css">
-
-    <!-- SEO & Social Media Meta Tags -->
-    <meta name="description"
-        content="Saloon Beach Bar in Mastichari, Kos. An oasis of bohemian luxury, craft cocktails, and Mediterranean flavors by the Aegean sea.">
-    <meta name="keywords" content="Saloon Beach Bar, Kos, Mastichari, Beach Bar Kos, Restaurant Kos, Sunset Kos">
-    <meta property="og:title" content="S A L O O N | Beach Bar & Restaurant - Kos">
-    <meta property="og:description"
-        content="An oasis of bohemian luxury. Your sanctuary of stillness and sunset serenity in Mastichari, Kos.">
-    <meta property="og:image" content="images/hero.JPG">
-    <meta property="og:url" content="https://saloonbeachbar.com">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saloon Beach Bar &amp; Restaurant | Mastichari, Kos</title>
+  <meta name="description" content="Visit Saloon Beach Bar on Mastichari Beach, Kos. See the menu, find us on the map or request a table or sunbeds by the Aegean.">
+  <meta property="og:title" content="Saloon Beach Bar &amp; Restaurant | Mastichari, Kos">
+  <meta property="og:description" content="Beachfront dining, cocktails and sunbeds on the island of Kos, Greece.">
+  <meta property="og:image" content="https://saloonbeachbar.com/images/hero.JPG">
+  <meta property="og:url" content="https://saloonbeachbar.com/">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="images/logotab.png">
+  <link rel="apple-touch-icon" href="images/logotab2.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="scripts.js" defer></script>
 </head>
-
 <body>
-    <!-- Splash Screen -->
-    <div id="splash-screen" class="splash-screen">
-        <div class="splash-content">
-            <div class="splash-welcome">Welcome to</div>
-            <div class="splash-logo">
-                S A L <svg viewBox="0 0 100 85" width="1em" height="0.85em" xmlns="http://www.w3.org/2000/svg"
-                    fill="currentColor"
-                    style="color: var(--secondary); vertical-align: middle; margin: 0 0.05em; transform: translateY(-0.08em);">
-                    <path d="M 15,40 A 35,35 0 0,1 85,40 Z" />
-                    <rect x="0" y="45" width="100" height="6" />
-                    <rect x="15" y="55" width="70" height="6" />
-                    <rect x="30" y="65" width="40" height="6" />
-                    <rect x="40" y="75" width="20" height="6" />
-                </svg> O N
-            </div>
-        </div>
-        <div class="splash-view">
-            <div class="splash-water"></div>
-            <div class="splash-water"></div>
-            <div class="splash-water"></div>
-        </div>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h20m-8-8 8 8-8 8"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+    <symbol id="sunset" viewBox="0 0 60 40">
+      <path d="M16 24a14 14 0 0 1 28 0M30 1v5M7 24h4M49 24h4M14 8l3 3m26 0 3-3M9 15l4 2m34 0 4-2M21 3l2 4m14 0 2-4"/>
+      <path d="M2 28q3.5-2 7 0t7 0 7 0 7 0 7 0 7 0 7 0 7 0M9 33q3.5 2 7 0t7 0 7 0 7 0 7 0 7 0M16 38q3.5-2 7 0t7 0 7 0 7 0"/>
+    </symbol>
+    <symbol id="ig" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="5"/><circle cx="18" cy="6" r=".6"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  </svg>
+
+  <a class="skip" href="#main" data-el="Μετάβαση στο περιεχόμενο">Skip to content</a>
+  <header id="navbar">
+    <div class="bar">
+      <a href="#home" class="logo"><img src="images/logo.png" width="1736" height="475" alt="Saloon"></a>
+      <nav id="navigation" aria-label="Main" data-label="Κύρια πλοήγηση">
+        <a href="#about" data-el="Η ιστορία μας">Our Story</a>
+        <a href="#experience" data-el="Εμπειρία">Experience</a>
+        <a href="#gallery" data-el="Φωτογραφίες">Gallery</a>
+        <a href="#visit" data-el="Επικοινωνία">Visit Us</a>
+        <a class="mobile-link" href="https://menu.saloonbeachbar.com/" target="_blank" rel="noopener"><span data-el="Μενού">Menu</span> <svg><use href="#out"/></svg></a>
+      </nav>
+      <div class="tools">
+        <label class="language">
+          <select id="language" aria-label="Language" data-label="Γλώσσα">
+            <option value="en" lang="en">EN</option>
+            <option value="el" lang="el">EL</option>
+          </select>
+          <svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg>
+        </label>
+        <button id="mode-toggle" aria-label="Dark mode" data-label="Σκούρο θέμα" aria-pressed="false">
+          <svg class="moon" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9.1 9.1 0 1 0 11 11Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg>
+        </button>
+        <a class="button outline book" href="#reservations"><span data-el="Κρατήσεις">Reservations</span><svg><use href="#out"/></svg></a>
+        <button id="nav-toggle" aria-expanded="false" aria-label="Navigation" data-label="Πλοήγηση" aria-controls="navigation"><span></span><span></span></button>
+      </div>
     </div>
+  </header>
 
-    <!-- Custom Luxury Cursor -->
-    <div class="cursor-dot"></div>
-    <div class="cursor-ring"></div>
-
-    <!-- Grain Overlay for organic texture -->
-    <div class="grain-overlay"></div>
-
-    <!-- Transparent Sticky Header -->
-    <header id="navbar">
-        <div class="nav-container">
-            <a href="#home" class="logo">
-                <img src="images/logo.png" alt="Saloon Logo">
-            </a>
-
-            <button class="mobile-menu-btn" aria-label="Toggle menu">
-                <span class="hamburger"></span>
-            </button>
-
-            <div class="nav-right">
-                <ul class="nav-links">
-                    <li><a href="#about" data-i18n="nav-story">The Story</a></li>
-                    <li><a href="#experience" data-i18n="nav-experience">Experience</a></li>
-                    <li><a href="#gallery" data-i18n="nav-gallery">Gallery</a></li>
-                    <li><a href="#reservations" data-i18n="nav-reservations">Reservations</a></li>
-                </ul>
-
-                <div class="lang-switcher">
-                    <span class="lang-btn active" id="lang-en">EN</span>
-                    <span class="lang-separator">|</span>
-                    <span class="lang-btn" id="lang-el">EL</span>
-                </div>
-                <!-- Midnight Mode Toggle -->
-                <button id="mode-toggle" class="mode-toggle" aria-label="Toggle Dark Mode">
-                    <svg class="mode-icon moon-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                    <svg class="mode-icon sun-icon" viewBox="0 0 24 24" width="24" height="24" fill="none"
-                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
-                        style="display: none;">
-                        <circle cx="12" cy="12" r="4"></circle>
-                        <path d="M12 2v2"></path>
-                        <path d="M12 20v2"></path>
-                        <path d="m4.93 4.93 1.41 1.41"></path>
-                        <path d="m17.66 17.66 1.41 1.41"></path>
-                        <path d="M2 12h2"></path>
-                        <path d="M20 12h2"></path>
-                        <path d="m6.34 17.66-1.41 1.41"></path>
-                        <path d="m19.07 4.93-1.41 1.41"></path>
-                        <!-- Premium Detail: Inner Rays -->
-                        <path d="m12 7v1" opacity="0.5"></path>
-                        <path d="m12 16v1" opacity="0.5"></path>
-                        <path d="m7 12h1" opacity="0.5"></path>
-                        <path d="m16 12h1" opacity="0.5"></path>
-                    </svg>
-                </button>
-            </div>
+  <main id="main">
+    <section id="home" class="hero" aria-label="Saloon Beach Bar">
+      <div class="scenes" aria-hidden="true">
+        <img class="current" src="images/hero-1920.webp"
+             srcset="images/hero-1280.webp 1280w, images/hero-1920.webp 1920w, images/hero-2560.webp 2560w"
+             sizes="(max-width: 600px) 600px, 100vw"
+             alt="The terrace after dark" data-alt="Η βεράντα το βράδυ" fetchpriority="high">
+        <img class="parasols" src="images/about3-960.webp" loading="lazy"
+             srcset="images/about3-960.webp 960w, images/about3-1600.webp 1600w" sizes="100vw"
+             alt="Parasols at sunset" data-alt="Ομπρέλες στο ηλιοβασίλεμα">
+        <img src="images/gallery3-960.webp" loading="lazy"
+             srcset="images/gallery3-960.webp 960w, images/gallery3-1600.webp 1600w" sizes="100vw"
+             alt="The Aegean at golden hour" data-alt="Το Αιγαίο το δειλινό">
+      </div>
+      <div class="intro">
+        <p class="eyebrow"><svg><use href="#sunset"/></svg><span data-el="Μαστιχάρι, Κως • Ελλάδα">Mastichari, Kos &nbsp;•&nbsp; Greece</span></p>
+        <h1>Saloon <em>Beach Bar</em></h1>
+        <div class="hero-actions">
+          <a class="button" href="https://menu.saloonbeachbar.com/" target="_blank" rel="noopener"><span data-el="Το μενού μας">View Menu</span><svg><use href="#out"/></svg></a>
+          <a class="directions" href="https://www.google.com/maps/place/Saloon+Beach+Bar+Restaurant/@36.849752,27.0727954,17z/data=!3m1!4b1!4m6!3m5!1s0x14bdfb8bbcbf94cb:0x693cf9724589bd3b!8m2!3d36.8497477!4d27.0753703!16s%2Fg%2F11cpqb04nk" target="_blank" rel="noopener"><svg><use href="#pin"/></svg><span data-el="Οδηγίες πρόσβασης">Get Directions</span></a>
         </div>
-    </header>
-
-    <!-- Immersive Hero Parallax -->
-    <section id="home" class="hero">
-        <div class="hero-bg"></div>
-        <div class="hero-content">
-            <p class="hero-subtitle">Mastichari, Kos</p>
-            <h1>S A L <svg viewBox="0 0 100 85" width="1em" height="0.85em" xmlns="http://www.w3.org/2000/svg"
-                    fill="currentColor"
-                    style="color: var(--secondary); vertical-align: middle; margin: 0 0.1em; transform: translateY(-0.08em);">
-                    <path d="M 15,40 A 35,35 0 0,1 85,40 Z" />
-                    <rect x="0" y="45" width="100" height="6" />
-                    <rect x="15" y="55" width="70" height="6" />
-                    <rect x="30" y="65" width="40" height="6" />
-                    <rect x="40" y="75" width="20" height="6" />
-                </svg> O N</h1>
-            <p class="hero-description">An oasis of bohemian luxury, harmoniously blended with the timeless soul of the
-                Aegean. <br>Your sanctuary of stillness, calm, and sunset serenity.</p>
-            <a href="#reservations" class="btn">Book Now</a>
+      </div>
+      <div class="hero-foot">
+        <a class="discover" href="#about"><span class="circle"><svg class="down"><use href="#arrow"/></svg></span><span data-el="Ανακαλύψτε μας">Scroll to explore</span></a>
+        <p class="sunset-clock" hidden>
+          <span data-el="Δύση στην Κω">Sunset in Kos</span>
+          <time id="sunset-time"></time>
+        </p>
+        <div class="controls">
+          <div class="counter" aria-hidden="true"><span id="number">01</span><span class="track"></span>03</div>
+          <span id="scene-title" class="sr" aria-live="polite"></span>
+          <button class="circle previous" aria-label="Previous view" data-label="Προηγούμενη εικόνα"><svg><use href="#arrow"/></svg></button>
+          <button class="circle next" aria-label="Next view" data-label="Επόμενη εικόνα"><svg><use href="#arrow"/></svg></button>
         </div>
-
-        <!-- Scroll Indicator -->
-        <div class="scroll-indicator">
-            <span class="scroll-text">Scroll</span>
-            <div class="scroll-line"></div>
-        </div>
+      </div>
     </section>
 
-    <!-- Asymmetrical About Section -->
-    <section id="about" class="about">
-        <!-- Artistic Framing Leaves (Emerging from corners) -->
-        <div class="palm-leaf leaf-tl leaf-lg reveal" style="--base-rot: 135deg; top: -150px; left: -150px;"></div>
-        <div class="palm-leaf leaf-br leaf-lg reveal" style="--base-rot: -45deg; bottom: -150px; right: -150px;"></div>
-
-        <div class="container about-grid">
-            <div class="about-images reveal">
-                <div class="about-img-1"></div>
-                <div class="about-img-2"></div>
-            </div>
-            <div class="about-text reveal">
-                <p class="section-subtitle" style="text-align: left; margin-bottom: 1rem;">Our Philosophy</p>
-                <h2 class="section-title" style="text-align: left; margin-bottom: 2rem;">Reality pauses here.</h2>
-                <p>
-                    Situated right on the beautiful coastline of Mastichari, offering breathtaking sunset views. As the
-                    most unique and modern beach bar in the area, we set the standard for a vibrant and welcoming
-                    beachfront environment.
-                </p>
-                <p>
-                    Our ambiance sparks deep conversations and invites the worry-free vibe of a secluded island escape.
-                    At Saloon Beach Bar, everyone is treated like a friend. Premium comfort food, signature cocktails,
-                    and a soulful all-day cuisine await you.
-                </p>
-                <div class="signature">See you at Saloon!</div>
-            </div>
-        </div>
+    <section id="about" class="wrap split">
+      <div class="story-photos">
+        <img src="images/about-760.webp" srcset="images/about-760.webp 760w, images/about-1400.webp 1400w"
+             sizes="(max-width: 740px) 77vw, 40vw" alt="Open-air dining under woven lamps at Saloon" data-alt="Ο ανοιχτός χώρος του Saloon με τα ψάθινα φωτιστικά" loading="lazy">
+        <img src="images/insta5-690.webp" alt="A couple arriving at golden hour" data-alt="Ένα ζευγάρι φτάνει την ώρα του δειλινού" loading="lazy">
+      </div>
+      <div class="story">
+        <p class="kicker" data-el="Η ιστορία μας">Our story</p>
+        <h2><span data-el="Μια μέρα">Island time,</span> <em data-el="στο Αιγαίο">by the sea</em></h2>
+        <p data-el="Στο Μαστιχάρι της Κω, ανάμεσα στο χωριό και τη θάλασσα, θα βρείτε το Saloon. Τα πρωινά ξεκινούν με παγωμένο καφέ κάτω από την πέργκολα και μια βουτιά πριν από το πρωινό.">On the north coast of Kos, between the village of Mastichari and the water, you’ll find Saloon. Mornings here start with iced coffee under the pergola and a swim before breakfast.</p>
+        <p data-el="Το απόγευμα, οι παρέες μαζεύονται γύρω από τα τραπέζια για φαγητό και κοκτέιλ. Όταν ο ήλιος χαμηλώνει, όλοι κοιτάμε προς τη θάλασσα.">By late afternoon, friends pull up chairs to share a pinsa and a round of cocktails. When the sun dips low, we all turn our seats towards the sea.</p>
+        <a class="line-link" href="#experience"><span data-el="Γνωρίστε το Saloon">Explore the experience</span><svg class="down"><use href="#arrow"/></svg></a>
+      </div>
     </section>
 
-
-    <!-- Experience / Menu Cards -->
-    <section id="experience" class="experience elegant-border-top" style="padding-top: 6rem;">
-        <div class="container reveal">
-            <div style="text-align: center;">
-                <p class="section-subtitle" style="margin-bottom: 0.5rem;">Curated Offerings</p>
-                <h2 class="section-title" style="margin-bottom: 4rem;">The Experience</h2>
-            </div>
-
-            <div class="exp-grid">
-                <div class="exp-card">
-                    <div class="exp-icon">
-                        <img src="images/icons/cocktail.png" alt="Cocktails">
-                    </div>
-                    <h3>Craft Cocktails</h3>
-                    <p>From classic mojitos to our own signature beachside mixes, we shake up drinks designed for those
-                        long, slow summer afternoons. Cold, refreshing, and made with care.</p>
-                </div>
-
-                <div class="exp-card">
-                    <div class="exp-icon">
-                        <img src="images/icons/food.png" alt="Food">
-                    </div>
-                    <h3>Beachside Bites</h3>
-                    <p>Delightful beachside bites, fresh morning pastries, and wholesome bowls prepared with love.
-                        Perfect for a light, refreshing pause between swims, or sharing with friends by the waves.</p>
-                </div>
-
-                <div class="exp-card">
-                    <div class="exp-icon">
-                        <img src="images/icons/coffee.png" alt="Coffee">
-                    </div>
-                    <h3>All-Day Café</h3>
-                    <p>Start your morning right with an iced espresso, fresh juices, or a hearty breakfast by the waves.
-                        Our coffee machine is on from 8 AM.</p>
-                </div>
-
-                <div class="exp-card">
-                    <div class="exp-icon">
-                        <img src="images/icons/beach.png" alt="Beach">
-                    </div>
-                    <h3>Beach Luxury</h3>
-                    <p>Thick, comfortable sunbeds and big umbrellas right on the sand. Just relax, swim, and let our
-                        team bring the chilled drinks straight to you.</p>
-                </div>
-            </div>
+    <section id="experience">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker" data-el="Η εμπειρία">The experience</p>
+            <h2><span data-el="Από το πρωί">From sunrise</span> <em data-el="ως το βράδυ">to sunset</em></h2>
+          </div>
+          <a class="line-link" href="https://menu.saloonbeachbar.com/" target="_blank" rel="noopener"><span data-el="Δείτε το μενού">View full menu</span><svg><use href="#out"/></svg></a>
         </div>
+        <div class="offerings">
+          <article>
+            <img src="images/insta4-681.webp" alt="Pancakes with a drizzle of sauce" data-alt="Πάνκεϊκ με σιρόπι" loading="lazy">
+            <h3 data-el="Πρωινό &amp; καφές">Breakfast &amp; coffee</h3>
+            <p data-el="Από τις 08:00, απολαύστε έναν freddo espresso, φρέσκο χυμό και πρωινό με θέα τη θάλασσα.">From 8 am, join us for a freddo espresso, fresh juice and breakfast overlooking the water.</p>
+          </article>
+          <article>
+            <img src="images/about2-643.webp" alt="Sunbeds under a straw parasol by the sea" data-alt="Ξαπλώστρες με ψάθινη ομπρέλα δίπλα στη θάλασσα" loading="lazy">
+            <h3 data-el="Στην παραλία">On the beach</h3>
+            <p data-el="Διαλέξτε ξαπλώστρα κάτω από μια ψάθινη ομπρέλα. Σας φέρνουμε τα ποτά σας στην άμμο.">Pick a sunbed in the shade of a straw parasol. We’ll bring your drinks right to the sand.</p>
+          </article>
+          <article>
+            <img src="images/insta9-679.webp" alt="Fresh pasta with greens" data-alt="Ζυμαρικά με λαχανικά" loading="lazy">
+            <h3 data-el="Φαγητό δίπλα στο κύμα">Seaside dining</h3>
+            <p data-el="Ένα ελαφρύ γεύμα ανάμεσα στις βουτιές ή μια pinsa με κοτόπουλο BBQ για όλη την παρέα.">Stop for a light bite between swims or share a BBQ chicken pinsa with the table.</p>
+          </article>
+          <article>
+            <img src="images/gallery4-589.webp" alt="Citrus cocktail at the bar" data-alt="Κοκτέιλ με εσπεριδοειδή στο μπαρ" loading="lazy">
+            <h3 data-el="Κοκτέιλ στο ηλιοβασίλεμα">Sunset cocktails</h3>
+            <p data-el="Παραγγείλτε ένα κλασικό μοχίτο ή δοκιμάστε ένα από τα δικά μας κοκτέιλ καθώς δύει ο ήλιος.">Watch the last light on the water with a classic mojito or one of our house cocktails.</p>
+          </article>
+        </div>
+      </div>
     </section>
 
-    <!-- Testimonials -->
-    <section id="testimonials" class="testimonials elegant-border-top" style="padding-top: 6rem;">
-        <div class="container reveal">
-            <div class="testimonial-box">
-                <div style="text-align: center;">
-                    <p class="section-subtitle" style="margin-bottom: 0.5rem;">Guest Diaries</p>
-                    <h2 class="section-title" style="margin-bottom: 4rem;">Words From Our Friends</h2>
-                </div>
-
-                <div class="testimonial-slider">
-                    <div class="testimonial-slide active">
-                        <div class="stars">★★★★★</div>
-                        <p class="quote">"So beautiful, cosy and relaxing place right by the beach. The food was
-                            incredible
-                            and everything tasted fresh. We would definitely come back again!"</p>
-                        <p class="author">- Pia C.</p>
-                    </div>
-                    <div class="testimonial-slide">
-                        <div class="stars">★★★★★</div>
-                        <p class="quote">"Unbeatable vibe by the beach. The BBQ chicken pinsa was absolutely delicious
-                            and
-                            the cocktails were top quality. Staff super friendly and attentive."</p>
-                        <p class="author">- Constantinos L.</p>
-                    </div>
-                    <div class="testimonial-slide">
-                        <div class="stars">★★★★★</div>
-                        <p class="quote">"Amazing food at great prices. Service from staff was fantastic and extremely
-                            friendly... went above and beyond to make sure everything was perfect."</p>
-                        <p class="author">- Jake M.</p>
-                    </div>
-                    <div class="testimonial-slide">
-                        <div class="stars">★★★★★</div>
-                        <p class="quote">"Perfect spot for relaxing by the sea with great music and amazing cocktails.
-                            Staff
-                            always smiling and welcoming. One of the best places in the area."</p>
-                        <p class="author">- Luca R.</p>
-                    </div>
-                </div>
-
-                <div class="slider-controls">
-                    <button class="testi-btn prev-btn" aria-label="Previous Review">→</button>
-                    <button class="testi-btn next-btn" aria-label="Next Review">→</button>
-                </div>
-            </div> <!-- Close testimonial-box -->
+    <section id="gallery" class="wrap">
+      <p class="kicker" data-el="Φωτογραφίες">Gallery</p>
+      <h2><span data-el="Στιγμές στο">Moments at</span> <em>Saloon</em></h2>
+      <div class="gallery-grid">
+        <button class="wide"><img src="images/hero-800.webp" data-full="images/hero-1920.webp" alt="Dinner under the lights at Saloon" data-alt="Το Saloon φωτισμένο το βράδυ" loading="lazy"></button>
+        <button class="tall"><img src="images/about3-640.webp" data-full="images/about3-1600.webp" alt="Beach umbrellas at dusk" data-alt="Ομπρέλες στο σούρουπο" loading="lazy"></button>
+        <button><img src="images/gallery2-480.webp" data-full="images/gallery2-761.webp" alt="Watermelon cocktail" data-alt="Κοκτέιλ με καρπούζι" loading="lazy"></button>
+        <button><img src="images/gallery6-638.webp" alt="Espresso martini" data-alt="Espresso martini" loading="lazy"></button>
+        <button><img src="images/gallery1-540.webp" data-full="images/gallery1-1100.webp" alt="A hookah on the terrace" data-alt="Ναργιλές στη βεράντα" loading="lazy"></button>
+        <button><img src="images/gallery5-640.webp" data-full="images/gallery5-1280.webp" alt="Crescent moon over the beach" data-alt="Ημισέληνος πάνω από την παραλία" loading="lazy"></button>
+      </div>
+      <dialog id="viewer" aria-label="Gallery" data-label="Φωτογραφίες">
+        <button class="circle close" aria-label="Close" data-label="Κλείσιμο"><svg><use href="#cross"/></svg></button>
+        <img src="images/hero-1920.webp" alt="" loading="lazy">
+        <div class="controls">
+          <button class="circle previous" aria-label="Previous photo" data-label="Προηγούμενη φωτογραφία"><svg><use href="#arrow"/></svg></button>
+          <p aria-live="polite"></p>
+          <button class="circle next" aria-label="Next photo" data-label="Επόμενη φωτογραφία"><svg><use href="#arrow"/></svg></button>
         </div>
+      </dialog>
     </section>
 
-
-    <!-- Masonry-style Gallery -->
-    <section id="gallery" class="gallery elegant-border-top" style="padding-top: 6rem;">
-        <div class="reveal" style="text-align: center;">
-            <p class="section-subtitle" style="margin-bottom: 0.5rem;">Aesthetic</p>
-            <h2 class="section-title" style="margin-bottom: 4rem;">Moments at Saloon</h2>
+    <section id="testimonials">
+      <div class="wrap">
+        <p class="kicker" data-el="Κριτικές στο Google">Google reviews</p>
+        <h2><span data-el="Οι επισκέπτες μας">From our</span> <em data-el="γράφουν">guests</em></h2>
+        <div class="reviews">
+          <figure>
+            <div class="stars" role="img" aria-label="5/5">★★★★★</div>
+            <blockquote data-el="«Τόσο όμορφο, φιλόξενο και χαλαρωτικό μέρος ακριβώς δίπλα στην παραλία. Το φαγητό ήταν απίστευτο και τα πάντα είχαν φρέσκια γεύση. Σίγουρα θα ξανάρθουμε!»">“So beautiful, cosy and relaxing place right by the beach. The food was incredible and everything tasted fresh. We would definitely come back again!”</blockquote>
+            <figcaption>Pia C.</figcaption>
+          </figure>
+          <figure>
+            <div class="stars" role="img" aria-label="5/5">★★★★★</div>
+            <blockquote data-el="«Ασυναγώνιστη ατμόσφαιρα δίπλα στην παραλία. Η pinsa με κοτόπουλο BBQ ήταν πεντανόστιμη και τα κοκτέιλ κορυφαίας ποιότητας. Το προσωπικό εξαιρετικά φιλικό και εξυπηρετικό.»">“Unbeatable vibe by the beach. The BBQ chicken pinsa was absolutely delicious and the cocktails were top quality. Staff super friendly and attentive.”</blockquote>
+            <figcaption>Constantinos L.</figcaption>
+          </figure>
+          <figure>
+            <div class="stars" role="img" aria-label="5/5">★★★★★</div>
+            <blockquote data-el="«Καταπληκτικό φαγητό σε εξαιρετικές τιμές. Η εξυπηρέτηση από το προσωπικό ήταν φανταστική και εξαιρετικά φιλική... έκαναν τα πάντα για να βεβαιωθούν ότι όλα ήταν τέλεια.»">“Amazing food at great prices. Service from staff was fantastic and extremely friendly... went above and beyond to make sure everything was perfect.”</blockquote>
+            <figcaption>Jake M.</figcaption>
+          </figure>
+          <figure>
+            <div class="stars" role="img" aria-label="5/5">★★★★★</div>
+            <blockquote data-el="«Τέλειο σημείο για χαλάρωση δίπλα στη θάλασσα με υπέροχη μουσική και εκπληκτικά κοκτέιλ. Το προσωπικό είναι πάντα χαμογελαστό και φιλόξενο. Ένα από τα καλύτερα μέρη της περιοχής.»">“Perfect spot for relaxing by the sea with great music and amazing cocktails. Staff always smiling and welcoming. One of the best places in the area.”</blockquote>
+            <figcaption>Luca R.</figcaption>
+          </figure>
         </div>
-
-        <div class="gallery-grid reveal">
-            <div class="gallery-item"><img src="images/gallery1.jpg" class="gallery-img"
-                    alt="Guest enjoying sunset at Saloon Beach Bar">
-                <div class="gallery-overlay"></div>
-            </div>
-            <div class="gallery-item"><img src="images/gallery2.jpg" class="gallery-img"
-                    alt="Mediterranean cuisine and cocktails at Saloon">
-                <div class="gallery-overlay"></div>
-            </div>
-            <div class="gallery-item"><img src="images/gallery3.webp" class="gallery-img"
-                    alt="Luxurious beachside setup in Mastichari">
-                <div class="gallery-overlay"></div>
-            </div>
-            <div class="gallery-item"><img src="images/gallery4.jpg" class="gallery-img"
-                    alt="Refreshing Aegean cocktails">
-                <div class="gallery-overlay"></div>
-            </div>
-            <div class="gallery-item"><img src="images/gallery5.webp" class="gallery-img"
-                    alt="Bohemian luxury aesthetics at Saloon">
-                <div class="gallery-overlay"></div>
-            </div>
-            <div class="gallery-item"><img src="images/gallery6.jpg" class="gallery-img" alt="Sunset serenity in Kos">
-                <div class="gallery-overlay"></div>
-            </div>
-        </div>
+      </div>
     </section>
 
-    <!-- Live Instagram Feed -->
-    <section id="instagram-feed" class="instagram-feed">
-        <div class="container reveal">
-            <p class="section-subtitle" style="margin-bottom: 0;">Live From Mastichari</p>
-            <h2 class="section-title" style="margin-bottom: 4rem;">
-                <a href="https://instagram.com/saloonbeachbar" target="_blank"
-                    style="color: inherit; text-decoration: none; font-size: 1.1em; transition: opacity 0.3s;"
-                    onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">@saloonbeachbar</a>
-            </h2>
-        </div>
-
-        <div class="ig-marquee">
-            <div class="ig-marquee-track">
-                <!-- Original set -->
-                <a href="https://instagram.com/saloonbeachbar" target="_blank" class="ig-item"><img
-                        src="images/insta1.png" alt="IG Post 1">
-                    <div class="ig-overlay"><img src="images/icons/instagram-white.svg" alt="Instagram"
-                            onerror="this.style.display='none'"></div>
-                </a>
-                <a href="https://instagram.com/saloonbeachbar" target="_blank" class="ig-item"><img
-                        src="images/insta2.png" alt="IG Post 2">
-                    <div class="ig-overlay"><img src="images/icons/instagram-white.svg" alt="Instagram"
-                            onerror="this.style.display='none'"></div>
-                </a>
-                <a href="https://instagram.com/saloonbeachbar" target="_blank" class="ig-item"><img
-                        src="images/insta3.png" alt="IG Post 3">
-                    <div class="ig-overlay"><img src="images/icons/instagram-white.svg" alt="Instagram"
-                            onerror="this.style.display='none'"></div>
-                </a>
-                <a href="https://instagram.com/saloonbeachbar" target="_blank" class="ig-item"><img
-                        src="images/insta4.png" alt="IG Post 4">
-                    <div class="ig-overlay"><img src="images/icons/instagram-white.svg" alt="Instagram"
-                            onerror="this.style.display='none'"></div>
-                </a>
-                <a href="https://instagram.com/saloonbeachbar" target="_blank" class="ig-item"><img
-                        src="images/insta5.png" alt="IG Post 5">
-                    <div class="ig-overlay"><img src="images/icons/instagram-white.svg" alt="Instagram"
-                            onerror="this.style.display='none'"></div>
-                </a>
-                <a href="https://instagram.com/saloonbeachbar" target="_blank" class="ig-item"><img
-                        src="images/insta6.png" alt="IG Post 6">
-                    <div class="ig-overlay"><img src="images/icons/instagram-white.svg" alt="Instagram"
-                            onerror="this.style.display='none'"></div>
-                </a>
-                <a href="https://instagram.com/saloonbeachbar" target="_blank" class="ig-item"><img
-                        src="images/insta7.png" alt="IG Post 7">
-                    <div class="ig-overlay"><img src="images/icons/instagram-white.svg" alt="Instagram"
-                            onerror="this.style.display='none'"></div>
-                </a>
-                <a href="https://instagram.com/saloonbeachbar" target="_blank" class="ig-item"><img
-                        src="images/insta8.png" alt="IG Post 8">
-                    <div class="ig-overlay"><img src="images/icons/instagram-white.svg" alt="Instagram"
-                            onerror="this.style.display='none'"></div>
-                </a>
-                <a href="https://instagram.com/saloonbeachbar" target="_blank" class="ig-item"><img
-                        src="images/insta9.png" alt="IG Post 9">
-                    <div class="ig-overlay"><img src="images/icons/instagram-white.svg" alt="Instagram"
-                            onerror="this.style.display='none'"></div>
-                </a>
-                <a href="https://instagram.com/saloonbeachbar" target="_blank" class="ig-item"><img
-                        src="images/insta10.png" alt="IG Post 10">
-                    <div class="ig-overlay"><img src="images/icons/instagram-white.svg" alt="Instagram"
-                            onerror="this.style.display='none'"></div>
-                </a>
-
-                <!-- Duplicate set for infinite loop effect -->
-                <a href="https://instagram.com/saloonbeachbar" target="_blank" class="ig-item"><img
-                        src="images/insta1.png" alt="IG Post 1">
-                    <div class="ig-overlay"><img src="images/icons/instagram-white.svg" alt="Instagram"
-                            onerror="this.style.display='none'"></div>
-                </a>
-                <a href="https://instagram.com/saloonbeachbar" target="_blank" class="ig-item"><img
-                        src="images/insta2.png" alt="IG Post 2">
-                    <div class="ig-overlay"><img src="images/icons/instagram-white.svg" alt="Instagram"
-                            onerror="this.style.display='none'"></div>
-                </a>
-                <a href="https://instagram.com/saloonbeachbar" target="_blank" class="ig-item"><img
-                        src="images/insta3.png" alt="IG Post 3">
-                    <div class="ig-overlay"><img src="images/icons/instagram-white.svg" alt="Instagram"
-                            onerror="this.style.display='none'"></div>
-                </a>
-                <a href="https://instagram.com/saloonbeachbar" target="_blank" class="ig-item"><img
-                        src="images/insta4.png" alt="IG Post 4">
-                    <div class="ig-overlay"><img src="images/icons/instagram-white.svg" alt="Instagram"
-                            onerror="this.style.display='none'"></div>
-                </a>
-                <a href="https://instagram.com/saloonbeachbar" target="_blank" class="ig-item"><img
-                        src="images/insta5.png" alt="IG Post 5">
-                    <div class="ig-overlay"><img src="images/icons/instagram-white.svg" alt="Instagram"
-                            onerror="this.style.display='none'"></div>
-                </a>
-                <a href="https://instagram.com/saloonbeachbar" target="_blank" class="ig-item"><img
-                        src="images/insta6.png" alt="IG Post 6">
-                    <div class="ig-overlay"><img src="images/icons/instagram-white.svg" alt="Instagram"
-                            onerror="this.style.display='none'"></div>
-                </a>
-                <a href="https://instagram.com/saloonbeachbar" target="_blank" class="ig-item"><img
-                        src="images/insta7.png" alt="IG Post 7">
-                    <div class="ig-overlay"><img src="images/icons/instagram-white.svg" alt="Instagram"
-                            onerror="this.style.display='none'"></div>
-                </a>
-                <a href="https://instagram.com/saloonbeachbar" target="_blank" class="ig-item"><img
-                        src="images/insta8.png" alt="IG Post 8">
-                    <div class="ig-overlay"><img src="images/icons/instagram-white.svg" alt="Instagram"
-                            onerror="this.style.display='none'"></div>
-                </a>
-                <a href="https://instagram.com/saloonbeachbar" target="_blank" class="ig-item"><img
-                        src="images/insta9.png" alt="IG Post 9">
-                    <div class="ig-overlay"><img src="images/icons/instagram-white.svg" alt="Instagram"
-                            onerror="this.style.display='none'"></div>
-                </a>
-                <a href="https://instagram.com/saloonbeachbar" target="_blank" class="ig-item"><img
-                        src="images/insta10.png" alt="IG Post 10">
-                    <div class="ig-overlay"><img src="images/icons/instagram-white.svg" alt="Instagram"
-                            onerror="this.style.display='none'"></div>
-                </a>
-            </div>
-        </div>
-
-        <div class="container gallery-follow reveal" style="margin-top: 3rem; text-align: center;">
-            <a href="https://instagram.com/saloonbeachbar" target="_blank">Follow @saloonbeachbar on Instagram →</a>
-        </div>
+    <section id="reservations" class="wrap split">
+      <div>
+        <p class="kicker" data-el="Κρατήσεις">Reservations</p>
+        <h2><span data-el="Κλείστε">Save your</span> <em data-el="θέση">spot</em></h2>
+        <p data-el="Ζητήστε τραπέζι ή ξαπλώστρες από τον Απρίλιο έως τον Οκτώβριο. Η κράτηση ισχύει μόλις λάβετε επιβεβαίωση από την ομάδα μας.">Request a table or sunbeds from April through October. Your booking is confirmed when you hear back from our team.</p>
+        <a class="phone" href="tel:+302242059450">+30 22420 59450</a>
+        <a class="line-link" href="https://menu.saloonbeachbar.com/" target="_blank" rel="noopener"><span data-el="Δείτε το μενού">View menu</span><svg><use href="#out"/></svg></a>
+      </div>
+      <form id="reservationForm" method="post" action="/api/reservations">
+        <input type="text" name="website" hidden autocomplete="off" tabindex="-1">
+        <noscript>Please enable JavaScript or call +30 22420 59450 to book.</noscript>
+        <label><span data-el="Τύπος κράτησης">Reservation type</span>
+          <select name="reservationType" id="reservationType" required>
+            <option value="" data-el="Επιλέξτε">Choose one</option>
+            <option value="Table" data-el="Τραπέζι">Table</option>
+            <option value="Sunbeds" data-el="Ξαπλώστρες">Sunbeds</option>
+          </select>
+        </label>
+        <label><span data-el="Άτομα">Guests</span>
+          <select name="guests" id="guests" required>
+            <option value="" data-el="Επιλέξτε">Choose number</option>
+            <option>1</option><option>2</option><option>3</option>
+            <option>4</option><option>5</option><option>6+</option>
+          </select>
+        </label>
+        <label><span data-el="Ημερομηνία">Date</span>
+          <input type="date" name="date" id="date" aria-describedby="date-note" required>
+        </label>
+        <label><span data-el="Ώρα Κω">Time in Kos</span>
+          <select name="time" id="time" required>
+            <option value="" data-el="Επιλέξτε">Choose time</option>
+            <option>08:00</option>
+            <option>09:00</option>
+            <option>10:00</option>
+            <option>11:00</option>
+            <option>12:00</option>
+            <option>13:00</option>
+            <option>14:00</option>
+            <option>15:00</option>
+            <option>16:00</option>
+            <option>17:00</option>
+            <option>18:00</option>
+            <option>19:00</option>
+            <option>20:00</option>
+            <option>21:00</option>
+            <option>22:00</option>
+            <option>23:00</option>
+            <option value="00:00" data-el="00:00 (επόμενη μέρα)">00:00 (next day)</option>
+          </select>
+        </label>
+        <small id="date-note" class="full" aria-live="polite"></small>
+        <label><span data-el="Όνομα">First name</span><input id="firstName" name="firstName" autocomplete="given-name" maxlength="70" pattern=".*\S.*" required></label>
+        <label><span data-el="Επώνυμο">Last name</span><input id="lastName" name="lastName" autocomplete="family-name" maxlength="70" pattern=".*\S.*" required></label>
+        <label><span data-el="Email">Email</span><input type="email" id="email" name="email" autocomplete="email" maxlength="254" required></label>
+        <label><span data-el="Τηλέφωνο / WhatsApp">Phone / WhatsApp</span><input type="tel" id="phone" name="phone" maxlength="30" autocomplete="tel" required></label>
+        <label class="full"><span data-el="Ειδικά αιτήματα (προαιρετικό)">Special requests (optional)</span><textarea rows="3" id="message" name="message" maxlength="1500"></textarea></label>
+        <label class="full consent">
+          <input type="checkbox" id="consent" name="consent" required>
+          <span data-el="Συναινώ στην επεξεργασία των στοιχείων μου από το Saloon Beach Bar για τη διαχείριση του αιτήματός μου.">I agree to Saloon Beach Bar processing my details to handle this request.</span>
+        </label>
+        <button class="button full" type="submit" disabled><span data-el="Αποστολή αιτήματος">Send request</span><svg><use href="#arrow"/></svg></button>
+        <p class="full" id="response" role="status"></p>
+      </form>
     </section>
 
-    <!-- Modern Form Reservations -->
-    <section id="reservations" class="reservation elegant-border-top" style="padding-top: 6rem;">
-
-        <div class="container reveal">
-            <p class="section-subtitle" style="margin-bottom: 1.5rem;">Join Us</p>
-            <h2 class="section-title" style="margin-bottom: 4rem;">Secure Your Sanctuary</h2>
-
-            <div class="form-container">
-                <form id="reservationForm">
-                    <!-- Web3Forms Access Key is retained -->
-                    <input type="hidden" name="access_key" value="3ff6ece6-a39a-4677-ab24-c8974f04ff7e">
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <input type="text" id="firstName" name="firstName" required aria-label="First Name">
-                            <label for="firstName">First Name</label>
-                        </div>
-                        <div class="form-group">
-                            <input type="text" id="lastName" name="lastName" required aria-label="Last Name">
-                            <label for="lastName">Last Name</label>
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <input type="email" id="email" name="email" required aria-label="Email Address">
-                            <label for="email">Email Address</label>
-                        </div>
-                        <div class="form-group">
-                            <input type="tel" id="phone" name="phone" required aria-label="Phone Number">
-                            <label for="phone">Phone/WhatsApp</label>
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <input type="date" id="date" name="date" required aria-label="Date">
-                            <label for="date"
-                                style="top: -12px; font-size: 0.75rem; color: var(--secondary);">Date</label>
-                        </div>
-                        <div class="form-group">
-                            <select id="time" name="time" required aria-label="Time">
-                                <option value="" disabled selected></option>
-                                <option value="08:00">08:00 AM</option>
-                                <option value="09:00">09:00 AM</option>
-                                <option value="10:00">10:00 AM</option>
-                                <option value="11:00">11:00 AM</option>
-                                <option value="12:00">12:00 PM</option>
-                                <option value="13:00">01:00 PM</option>
-                                <option value="14:00">02:00 PM</option>
-                                <option value="15:00">03:00 PM</option>
-                                <option value="16:00">04:00 PM</option>
-                                <option value="17:00">05:00 PM</option>
-                                <option value="18:00">06:00 PM</option>
-                                <option value="19:00">07:00 PM</option>
-                                <option value="20:00">08:00 PM</option>
-                                <option value="21:00">09:00 PM</option>
-                                <option value="22:00">10:00 PM</option>
-                                <option value="23:00">11:00 PM</option>
-                                <option value="00:00">12:00 AM</option>
-                            </select>
-                            <label for="time">Preferred Time</label>
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <select id="guests" name="guests" required aria-label="Guests">
-                                <option value="" disabled selected></option>
-                                <option value="1">1 Guest</option>
-                                <option value="2">2 Guests</option>
-                                <option value="3">3 Guests</option>
-                                <option value="4">4 Guests</option>
-                                <option value="5">5 Guests</option>
-                                <option value="6+">6+ Guests (We'll contact you)</option>
-                            </select>
-                            <label for="guests">Number of Guests</label>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <textarea id="message" name="message" aria-label="Special Requests"></textarea>
-                        <label for="message">Special requests or occasion</label>
-                    </div>
-
-                    <div
-                        style="display: flex; align-items: flex-start; gap: 0.8rem; margin-top: 2rem; margin-bottom: 0.5rem;">
-                        <input type="checkbox" id="consent" name="consent" required
-                            style="width: 18px; height: 18px; accent-color: var(--primary); margin-top: 0.15rem; cursor: pointer;">
-                        <label for="consent"
-                            style="font-size: 0.85rem; color: var(--text-dark); opacity: 0.8; cursor: pointer; line-height: 1.5; text-transform: none; position: static; pointer-events: auto;">
-                            I consent for the processing of my personal data provided above by Saloon Beach Bar
-                        </label>
-                    </div>
-
-                    <button type="submit" class="btn submit-btn">CONFIRM RESERVATION</button>
-                </form>
-            </div>
-        </div>
+    <section id="faq" class="wrap split">
+      <div>
+        <p class="kicker" data-el="Συχνές ερωτήσεις">FAQs</p>
+        <h2><span data-el="Πριν την">Before you</span> <em data-el="επίσκεψη">visit</em></h2>
+      </div>
+      <div>
+        <details>
+          <summary data-el="Χρειάζεται κράτηση;">Do I need to book?</summary>
+          <p data-el="Μπορείτε να έρθετε και χωρίς κράτηση. Αν προτιμάτε συγκεκριμένη ώρα ή θέση, στείλτε μας αίτημα νωρίτερα.">Walk-ins are welcome. If you have a particular spot or time in mind, send us a request in advance.</p>
+        </details>
+        <details>
+          <summary data-el="Υπάρχει χώρος στάθμευσης;">Is there parking nearby?</summary>
+          <p data-el="Υπάρχει δωρεάν δημόσιος χώρος στάθμευσης λίγα λεπτά με τα πόδια από το Saloon.">There’s free public parking a few minutes’ walk from Saloon.</p>
+        </details>
+        <details>
+          <summary data-el="Μπορώ να φέρω τον σκύλο μου;">Can I bring my dog?</summary>
+          <p data-el="Φυσικά! Οι ήσυχοι σκύλοι είναι ευπρόσδεκτοι στο μπαρ και στις ξαπλώστρες.">Yes, well-behaved dogs are welcome at the bar and by your sunbed.</p>
+        </details>
+        <details>
+          <summary data-el="Διοργανώνετε ιδιωτικές εκδηλώσεις;">Do you host private events?</summary>
+          <p data-el="Ναι, από γενέθλια μέχρι ρομαντικά δείπνα στο ηλιοβασίλεμα. Καλέστε μας ή στείλτε email για να συζητήσουμε τις λεπτομέρειες.">Yes, from birthdays to sunset dinners for two. Call or email us to talk through your plans.</p>
+        </details>
+      </div>
     </section>
 
-    <!-- FAQs Section -->
-    <section id="faq" class="faq elegant-border-top" style="padding-top: 6rem;">
-        <div class="container reveal">
-            <p class="section-subtitle">Good To Know</p>
-            <h2 class="section-title" style="margin-bottom: 4rem;">Frequently Asked Questions</h2>
-
-            <div class="faq-accordion">
-                <div class="faq-item">
-                    <button class="faq-question">Do I need to book? <span class="faq-icon">+</span></button>
-                    <div class="faq-answer">
-                        <p>It's entirely up to you! Reservations are always welcome if you prefer to secure your
-                            favorite spot, but walk-ins are embraced with open arms. Join us whenever the sea calls.</p>
-                    </div>
-                </div>
-                <div class="faq-item">
-                    <button class="faq-question">Is parking available nearby? <span class="faq-icon">+</span></button>
-                    <div class="faq-answer">
-                        <p>Yes! There is free public parking available just a few minutes' walk from the beach bar.
-                        </p>
-                    </div>
-                </div>
-                <div class="faq-item">
-                    <button class="faq-question">Are you pet-friendly? <span class="faq-icon">+</span></button>
-                    <div class="faq-answer">
-                        <p>We absolutely love pets! Well-behaved dogs are more than welcome to join you at the bar
-                            or at your sunbed.</p>
-                    </div>
-                </div>
-                <div class="faq-item">
-                    <button class="faq-question">Do you host private events or celebrations? <span
-                            class="faq-icon">+</span></button>
-                    <div class="faq-answer">
-                        <p>Yes, we can host birthday parties, romantic sunset dinners, and other celebrations.
-                            Please contact us via email or phone to discuss your specific needs.</p>
-                    </div>
-                </div>
-            </div>
+    <section id="instagram-feed" aria-label="Instagram">
+      <a href="https://instagram.com/saloonbeachbar" target="_blank" rel="noopener">
+        <span><svg><use href="#ig"/></svg>@saloonbeachbar<svg><use href="#out"/></svg></span>
+        <div class="feed">
+          <img loading="lazy" src="images/insta1-482.webp" alt="A glass of wine" data-alt="Ένα ποτήρι κρασί">
+          <img loading="lazy" src="images/insta3-641.webp" alt="Guests greeted at Saloon" data-alt="Υποδοχή στο Saloon">
+          <img loading="lazy" src="images/insta6-469.webp" alt="Fruit cocktail" data-alt="Κοκτέιλ φρούτων">
+          <img loading="lazy" src="images/insta7-679.webp" alt="Lights on the terrace" data-alt="Φώτα στη βεράντα">
+          <img loading="lazy" src="images/insta8-680.webp" alt="Menu at Saloon" data-alt="Το μενού του Saloon">
         </div>
+      </a>
     </section>
+  </main>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="footer-grid">
-            <div class="footer-col reveal">
-                <div class="footer-logo">
-                    S A L <svg viewBox="0 0 100 85" width="1em" height="0.85em" xmlns="http://www.w3.org/2000/svg"
-                        fill="currentColor"
-                        style="color: var(--secondary); vertical-align: middle; margin: 0 0.05em; transform: translateY(-0.08em);">
-                        <path d="M 15,40 A 35,35 0 0,1 85,40 Z" />
-                        <rect x="0" y="45" width="100" height="6" />
-                        <rect x="15" y="55" width="70" height="6" />
-                        <rect x="30" y="65" width="40" height="6" />
-                        <rect x="40" y="75" width="20" height="6" />
-                    </svg> O N
-                </div>
-                <p>Beach Bar Restaurant</p>
-                <p>Mastichari, Kos 85302, Greece</p>
-                <a href="https://www.google.com/maps/place/Saloon+Beach+Bar+Restaurant/@36.849752,27.0727954,17z/data=!3m1!4b1!4m6!3m5!1s0x14bdfb8bbcbf94cb:0x693cf9724589bd3b!8m2!3d36.8497477!4d27.0753703!16s%2Fg%2F11cpqb04nk?entry=ttu&g_ep=EgoyMDI2MDMyOS4wIKXMDSoASAFQAw%3D%3D"
-                    target="_blank"
-                    style="margin-top: 1rem; color: var(--secondary); font-size: 0.8rem; text-transform: uppercase;">View
-                    Map</a>
-            </div>
-
-            <div class="footer-col reveal">
-                <h4>Contact</h4>
-                <a href="tel:+302242059450">+30 22420 59450</a>
-                <a href="mailto:saloonbeachbar@gmail.com">saloonbeachbar@gmail.com</a>
-                <p style="margin-top: 1.5rem; opacity: 0.5;">Daily: 08:00 AM - 02:00 AM</p>
-                <p style="opacity: 0.5;">Season: April - October</p>
-            </div>
-
-            <div class="footer-col reveal">
-                <h4>Connect</h4>
-                <a href="https://instagram.com/saloonbeachbar" target="_blank">Instagram</a>
-                <a href="https://www.facebook.com/p/Saloon-Beach-Bar-Restaurant-61559984037563/"
-                    target="_blank">Facebook</a>
-            </div>
+  <footer id="visit">
+    <div class="wrap">
+      <div class="footer-grid">
+        <a class="footer-sun" href="#home" aria-label="Saloon home" data-label="Αρχική Saloon">
+          <svg viewBox="0 0 100 85" aria-hidden="true">
+            <path d="M 15,40 A 35,35 0 0,1 85,40 Z"/>
+            <rect x="0" y="45" width="100" height="6"/>
+            <rect x="15" y="55" width="70" height="6"/>
+            <rect x="30" y="65" width="40" height="6"/>
+            <rect x="40" y="75" width="20" height="6"/>
+          </svg>
+        </a>
+        <div>
+          <h3 data-el="Τοποθεσία">Visit us</h3>
+          <p data-el="Μαστιχάρι, Κως 85302, Ελλάδα">Mastichari, Kos 85302, Greece</p>
+          <a class="line-link" href="https://www.google.com/maps/place/Saloon+Beach+Bar+Restaurant/@36.849752,27.0727954,17z/data=!3m1!4b1!4m6!3m5!1s0x14bdfb8bbcbf94cb:0x693cf9724589bd3b!8m2!3d36.8497477!4d27.0753703!16s%2Fg%2F11cpqb04nk" target="_blank" rel="noopener"><span data-el="Οδηγίες πρόσβασης">Get directions</span><svg><use href="#out"/></svg></a>
         </div>
-
-        <div class="footer-bottom">
-            <p>&copy; 2026 Saloon Beach Bar. All Rights Reserved. Crafted with care by <a
-                    href="https://www.instagram.com/manos33__/" target="_blank"
-                    style="color: var(--secondary); text-decoration: none; font-weight: 500; transition: opacity 0.3s;"
-                    onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">@manos33__</a>.</p>
+        <div>
+          <h3 data-el="Ωράριο">Opening hours</h3>
+          <p data-el="Απρίλιος – Οκτώβριος">April – October</p>
+          <p data-el="Καθημερινά 08:00 – 02:00">Daily 08:00 – 02:00</p>
         </div>
-    </footer>
-
-    <script src="scripts.js"></script>
+        <div>
+          <h3 data-el="Επικοινωνία">Contact</h3>
+          <a href="tel:+302242059450">+30 22420 59450</a>
+          <a href="mailto:saloonbeachbar@gmail.com">saloonbeachbar@gmail.com</a>
+          <div class="social">
+            <a href="https://instagram.com/saloonbeachbar" target="_blank" rel="noopener">Instagram</a>
+            <a href="https://www.facebook.com/p/Saloon-Beach-Bar-Restaurant-61559984037563/" target="_blank" rel="noopener">Facebook</a>
+          </div>
+        </div>
+      </div>
+      <div class="credits">
+        <p>© 2026 Saloon Beach Bar <span data-el="• Δημιουργία">• Site by</span> <a href="https://www.instagram.com/manos33__/" target="_blank" rel="noopener">@manos33__</a></p>
+        <a href="#home"><span data-el="Στην κορυφή">Back to top</span><svg class="up"><use href="#arrow"/></svg></a>
+      </div>
+    </div>
+  </footer>
 </body>
-
 </html>

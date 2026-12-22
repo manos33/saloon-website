@@ -1,0 +1,68 @@
+.menu-grid { grid-template-columns:minmax(320px,365px) minmax(0,1fr); }
+.menu-grid .card { min-width:0; }
+.mode-heading,.group-title { text-transform:uppercase; font-size:12px; letter-spacing:1.3px; color:var(--br); }
+.mode-heading { margin:15px 0 8px; }
+.tree-box { border:1px solid var(--dark-sand); background:var(--cream); border-radius:15px; padding:5px; margin-bottom:12px; }
+.tree-box:has(>.active) { border-color:var(--accent); }
+.tree-box .cat-row { padding:5px 4px; gap:2px; margin:0; }
+.tree-children { margin:4px 3px 1px 17px; padding-left:9px; border-left:2px solid var(--dark-sand); }
+.tree-children .cat-row { border-color:var(--dark-sand); background:var(--warm-card); margin-bottom:5px; }
+.tree-children .cat-row.active { border-color:var(--accent); background:var(--sand); }
+.tree-box button,.grip { background:none; border:none; font:inherit; color:var(--br); cursor:pointer; }
+.tree-box .cat-info { text-align:left; color:var(--dark); padding:6px 2px; gap:6px; }
+.tree-box .cat-name { overflow-wrap:anywhere; white-space:normal; }
+.tree-box .cat-info small { color:var(--muted); font-size:12px; }
+.tree-box .tree-add { display:block; font-size:13px; padding:6px; font-weight:600; }
+.tree-box .tree-action,.grip,.tree-box .grip { width:27px; height:32px; border-radius:7px; font-size:12px; flex-shrink:0; }
+.tree-box button:hover,.grip:hover { background:#d67c5e1c; }
+.grip,.tree-box .grip { touch-action:none; cursor:grab; user-select:none; color:var(--muted); font-size:16px; }
+.grip:active { cursor:grabbing; }
+.drag-label { position:fixed; top:0; left:0; pointer-events:none; padding:10px 15px; max-width:220px; background:var(--dark); color:var(--cream); border-radius:12px; z-index:9999; box-shadow:0 6px 20px #0002; }
+.moving { opacity:.48; }
+.menu-grid .drop-before { box-shadow:0 -4px var(--accent); }
+.menu-grid .drop-after { box-shadow:0 4px var(--accent); }
+.menu-grid .drop-inside { outline:2px dashed var(--olive); }
+#itemsList .item-row { flex-wrap:wrap; gap:8px; }
+#itemsList .item-main { min-width:105px; }
+#itemsList .item-actions { margin-left:auto; }
+#previewModal { max-width:calc(100vw - 12px); max-height:calc(100dvh - 12px); padding:12px; overflow:auto; }
+.device-tools { display:flex; align-items:center; gap:6px; max-width:calc(100vw - 46px); margin:auto; }
+.device-tools select { width:auto; min-width:0; flex:1; padding:7px; }
+#deviceStage { box-sizing:content-box; margin:12px auto 8px; border:6px solid #342821; border-radius:24px; overflow:hidden; background:white; }
+#previewModal iframe { display:block; border:0; transform-origin:top left; }
+#deviceInfo { text-align:center; font-size:12px; color:var(--muted); }
+#presentationForm .default-note,#settingsFormWrap .default-note { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12px; color:var(--muted); text-transform:none; overflow-wrap:anywhere; margin-top:4px; }
+.default-note button { color:var(--br); font:inherit; background:none; border:none; text-decoration:underline; cursor:pointer; }
+.default-note i { width:14px; height:14px; border-radius:50%; border:1px solid #0002; }
+.default-field { min-width:0; }
+.default-field>div { display:flex; align-items:center; gap:5px; }
+.default-field input[type=color] { padding:0; border:none; width:34px; height:34px; cursor:pointer; flex:none; }
+.default-field .input { min-width:0; }
+#presentationForm .grid-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media(max-width:940px) {
+  .menu-grid { grid-template-columns: minmax(0,1fr); }
+  #presentationForm>.grid-2 { grid-template-columns:minmax(0,1fr); }
+  .menu-grid .card-header { flex-wrap:wrap; }
+}
+@media(max-width:600px) {
+  #presentationForm .grid-2 { grid-template-columns:minmax(0,1fr); }
+  .menu-grid .card { padding:10px; }
+  .tree-children { margin-left:6px; }
+  .container { padding:16px 10px 60px; }
+}
+
+.product-section header { flex-wrap:wrap; }
+.product-section header .section-name,.product-section header .section-action {
+  border:0; background:transparent; color:var(--br); font:600 15px/1.35 Jost,sans-serif;
+  min-height:36px; border-radius:8px; padding:6px; cursor:pointer;
+}
+.product-section .section-name { flex:1 1 105px; text-align:left; overflow-wrap:anywhere; }
+.product-section .section-name .fa-pen { font-size:11px; opacity:.65; }
+.product-section header .section-action { min-width:32px; font-size:12px; }
+.product-section header .section-action:disabled { opacity:.25; cursor:default; }
+.product-section header button:enabled:hover { background:var(--sand); }
+.symbol-picker .tools { display:flex; align-items:center; gap:12px; margin:6px 0; color:var(--br); }
+.symbol-picker .tools input { flex:1; min-width:120px; }
+.symbol-picker .icon-picker-grid { max-height:190px; overflow:auto; overscroll-behavior:contain; }
+#wineFields details { padding:9px 0; border-bottom:1px solid var(--dark-sand); }
+#wineFields summary { cursor:pointer; font-weight:600; }
