@@ -1,6 +1,13 @@
-// Use the original appearance and site flags so both editors stay in sync.
+// Visibility is stored in either collection settings or the presentation document.
 const discoverFlags={happyPricing:'happy',specials:'specials',happy:'showHappyCard',events:'events',combos:'combos',
   cocktails:'show_cocktail_quiz',sunset:'show_sunset_timer',spotify:'show_spotify_card'};
+const sectionAssets={coffee:['coffeeLogo','coffeeWord'],hookah:['hookahLogo','hookahLink'],photos:['photoImage']};
+const sectionHints={
+  happy:'Hiding this list keeps discounts active',specials:'Daily picks',events:'Events',combos:'Promotional cards',
+  highlights:'Products & destinations',coffee:'Story & artwork',hookah:'Logo & Instagram',
+  photos:'Image, packages & prices',sunset:'Monthly times',spotify:'Playlist link',
+  cocktails:'Questions & recommendations',pairing:'Questions & recommendations'
+};
 const quizSection={cocktails:'cocktail',pairing:'pairing'};
 function discoverKeys(key) {
   const keys={pairings:['pairing_caption','pairing_why','close_details','allergens_caption'],header:['discover_tab_label','discover_title','discover_subtitle'],specials:['today'],
@@ -26,48 +33,33 @@ function sectionVisible(key) {
 }
 function renderDiscoverEditor() {
   const order=Service.order(state.settings);
-  const counts={
-    happy:(studio.doc.offers||[]).filter(r=>r.kind==='happy').length,
-    specials:(studio.doc.offers||[]).filter(r=>r.kind==='special').length,
-    events:studio.doc.events?.length||0,combos:state.combos.length
-  };
-  byId('discoverEditor').innerHTML=`<div class="panel-header"><h2>Page layout</h2>
-    <button class="btn btn-primary" onclick="openSectionLibrary()">＋ Add section</button></div>
-    <p>Drag the grip to reorder. Hiding Happy Hour keeps the prices active.</p>
+  byId('discoverEditor').innerHTML=`<div class="panel-header"><h2>Page sections</h2>
+    <button class="btn btn-ghost btn-sm" onclick="editDiscoverCopy('header')">Edit tab name</button></div>
     ${order.map((key,i)=>{
       const shown=sectionVisible(key),name=esc(Service.sections[key]);
       return `<div class="discover-row" data-section="${key}">
         <button class="grip" aria-label="Drag ${name} to reorder" title="Drag to reorder"><i class="fa-solid fa-grip-vertical"></i></button>
-        <button class="section-edit" onclick="showDiscoverSection('${key}')" aria-label="Edit ${name}">
+        <button class="section-edit" aria-label="Edit ${name}">
           <i class="fa-solid fa-${sectionIcons[key]}"></i>
-          <strong>${name} <small>${!shown?'Hidden':counts[key]===0?'Add content':counts[key]??''}</small></strong></button>
-        <label class="section-eye" title="Show or hide ${name}"><input type="checkbox" aria-label="Show ${name}" ${shown?'checked':''} onchange="changeDiscover('${key}',0,this.checked)"><i class="fa-solid"></i></label>
+          <strong>${name} <small>${!shown?'Hidden':sectionHints[key]||''}</small></strong></button>
+        <label class="section-eye" title="Show or hide ${name}"><input type="checkbox" aria-label="Show ${name}" ${shown?'checked':''}><i class="fa-solid"></i></label>
         <details class="section-more"><summary aria-label="More actions for ${name}">•••</summary>
-          <div><button onclick="editDiscoverCopy('${key}',true)">Edit wording</button>
+          <div>
           <button aria-label="Move ${name} up" ${!i?'disabled':''} onclick="changeDiscover('${key}',-1)">Move up</button>
           <button aria-label="Move ${name} down" ${i===order.length-1?'disabled':''} onclick="changeDiscover('${key}',1)">Move down</button></div>
         </details>
       </div>`;
-    }).join('')}
-    <button class="btn btn-ghost btn-sm" onclick="editDiscoverCopy('header')">Tab name &amp; wording</button>`;
+    }).join('')}`;
 }
-function openSectionLibrary() {
-  openModal('Add to Discover',`<p>Show a hidden section or open an existing one to add content.</p>
-    <div class="section-library">${Service.order(state.settings).map(key=>`<button data-add-section="${key}">
-      <i class="fa-solid fa-${sectionIcons[key]}"></i>${esc(Service.sections[key])}
-      <small>${sectionVisible(key)?'Edit':'＋ Show'}</small></button>`).join('')}</div>`);
-  document.querySelector('.section-library').onclick=async e=>{
-    const key=e.target.closest('button')?.dataset.addSection;
-    if(!key) return;
-    closeModal();
-    if(!sectionVisible(key)) await changeDiscover(key,0,true);
-    if(!sectionVisible(key)) return;
-    showDiscoverSection(key);
-    if(key==='events') openEvent();
-    if(key==='combos') openComboModal();
-    if(key==='specials'||key==='happy') openSchedule(key==='happy'?'happy':'special');
-  };
-}
+byId('discoverEditor').addEventListener('click',event=>{
+  const edit=event.target.closest('.section-edit');
+  if(edit) showDiscoverSection(edit.closest('[data-section]').dataset.section);
+});
+byId('discoverEditor').addEventListener('change',event=>{
+  if(event.target.matches('.section-eye input')) {
+    changeDiscover(event.target.closest('[data-section]').dataset.section,0,event.target.checked);
+  }
+});
 document.addEventListener('click',e=>{
   for(const menu of document.querySelectorAll('.section-more[open]')) if(!menu.querySelector('summary').contains(e.target)) menu.open=false;
 });
@@ -100,62 +92,33 @@ async function changeDiscover(key,step,visible) {
     showToast('Discover saved to draft');
   } catch(error) {renderSchedules();renderDiscoverEditor();alert(error.message);}
 }
-// A shared form has only one live set of controls, event handlers and unsaved values.
-// Return it to its original tab whenever the owner leaves this workspace.
-const discoverTools=byId('discoverTools');
-const sharedBody=byId('discoverSharedBody');
-const sharedTools=new Set(['texts','languages','appearance','settings']);
-let discoverTool='layout';
-let mountedTool=null;
-const sentenceFilters={main:{area:'',query:''},discover:{area:'@discover',query:''}};
-function swapTextFilter(toDiscover) {
-  const area=byId('textSection'),search=byId('textSearchInput');
-  sentenceFilters[toDiscover?'main':'discover']={area:area.value,query:search.value};
-  const next=sentenceFilters[toDiscover?'discover':'main'];
-  area.value=next.area;
-  search.value=next.query;
-  renderTexts();
-}
-function syncDiscoverTools(active) {
-  const next=active&&sharedTools.has(discoverTool)?discoverTool:null;
-  if(mountedTool!==next) {
-    if(mountedTool==='texts') swapTextFilter(false);
-    if(mountedTool) byId('tab-'+mountedTool).append(...sharedBody.childNodes);
-    if(next) sharedBody.append(...byId('tab-'+next).childNodes);
-    if(next==='texts') swapTextFilter(true);
-    mountedTool=next;
-  }
-  if(!active) return;
-  byId('discoverMore').open=!!next;
-  for(const button of discoverTools.querySelectorAll('button')) {
-    button.setAttribute('aria-pressed',String(button.dataset.tool===discoverTool));
-  }
+function openDiscoverTool(tool,section) {
+  const back=byId('discoverBack');
+  back.hidden=tool==='layout';
+  byId('discoverHint').hidden=!back.hidden;
   for(const panel of byId('tab-discover').querySelectorAll('[data-discover-panel]')) {
-    panel.hidden=panel.dataset.discoverPanel!==(next?'shared':discoverTool);
+    panel.hidden=panel.dataset.discoverPanel!==tool;
   }
-  if(discoverTool==='offers') renderSchedules();
+  if(tool==='offers') {
+    byId('discoverSchedules').dataset.selection=section;
+    renderSchedules();
+  }
+  if(back.hidden) return;
+  back.onclick=()=>{
+    openDiscoverTool('layout');
+    byId('discoverEditor').querySelector('[data-section="'+(section==='offers'?'happy':section)+'"] .section-edit')?.focus();
+  };
+  back.focus({preventScroll:true});
+  byId('tab-discover').scrollIntoView?.({block:'start'});
 }
-function openDiscoverTool(key) {
-  discoverTool=key;
-  LiveEditor.follow("discover");
-  syncDiscoverTools(true);
-}
-discoverTools.addEventListener('click',event=>{
-  const button=event.target.closest('button[data-tool]');
-  if(button) openDiscoverTool(button.dataset.tool);
-});
 function discoverTextKeys() {
   const keys=['header','pairings',...Object.keys(Service.sections)].flatMap(discoverKeys);
   return new Set(keys);
 }
 function showDiscoverSection(key) {
-  const destination={events:'events',happy:'offers',specials:'offers',combos:'combos'}[key];
+  const destination={events:'events',happy:'offers',specials:'offers',offers:'offers',combos:'combos'}[key];
   if(!destination) return editDiscoverCopy(key);
-  openDiscoverTool(destination);
-  const target=key==='happy'||key==='specials'
-    ?byId('discoverSchedules').querySelector('[data-schedule="'+(key==='happy'?'happy':'special')+'"]')
-    :discoverTools;
-  target?.scrollIntoView?.({block:'nearest'});
+  openDiscoverTool(destination,key);
 }
 enableOrderDrag(byId('discoverEditor'),grip=>{
   const source=grip.closest('[data-section]');
@@ -185,11 +148,9 @@ function discoverControls(key) {
   const {field,highlights,months}=presentationControls();
   const link=k=>field(k,MenuContent.assets[k],'url','https://');
   if(key==='highlights') return `<p>Link a product for its current price and destination, or edit the manual text below.</p>${highlights()}`;
-  if(key==='sunset') return `<details><summary>Sunset times by month</summary>${months()}</details>`;
+  if(key==='sunset') return `<details><summary>Sunset times by month</summary><p>Clear a time to use the seasonal default. Times follow the visitor’s local clock.</p>${months()}</details>`;
   if(key==='spotify') return `<label>Playlist URL${businessLink('discoverPlaylist','spotify_url',state.settings.spotify_url)}</label>`;
-  if(key==='photos') return link('photoImage');
-  if(key==='coffee') return link('coffeeLogo')+link('coffeeWord');
-  if(key==='hookah') return link('hookahLogo')+link('hookahLink');
+  if(sectionAssets[key]) return sectionAssets[key].map(link).join('');
   if(quizSection[key]) return `<p>Link results to products or edit the questions, answers and default result text below.</p>${quizSelectors(state.presentation,quizSection[key])}`;
   return '';
 }

@@ -6,7 +6,6 @@ const escape = text => String(text).replace(/[&<>"']/g, c =>
 
 const logo = 'https://saloonbeachbar.com/images/logo.png';
 const phone = '+30 22420 59450';
-const backdrop = 'https://saloonbeachbar.com/images/hero.JPG';
 const ink = '#30261f';
 const paper = '#fcf8f0';
 const sand = '#f2eade';
@@ -63,11 +62,8 @@ function renderEmail({staff, thanks, info, preview, signature, lead, booking, re
   const row = (content, gap) => `<tr><td align="center" style="padding-top:${gap}px;overflow-wrap:anywhere;word-wrap:break-word">${content}</td></tr>`;
   const introduction = `<p style="${body};margin:0">${escape(lead)}<br>${escape(info.copy)}</p>`;
   const details = thanks ? '' : visitDetails({weekday,date,slot:booking.slot,kind,party,tr});
-  const photo = !staff && backdrop;
-  const header = `<tr><td align="center" bgcolor="#231d18" ${photo ? `background="${photo}" style="background-image:url('${photo}');background-position:50% 58%;background-repeat:no-repeat;background-size:cover"` : ''}>
-    <table ${table}><tr><td align="center" class="${photo ? 'masthead' : ''}" style="padding:${staff ? '16px' : '48px'} 0;${photo ? 'background-color:rgba(28,16,8,.45)' : ''}">
-      <img src="${logo}" alt="Saloon Beach Bar" width="${staff ? 105 : 164}" style="display:block;max-width:90%;height:auto;color:#fffaf0;font:18px Georgia,serif">
-    </td></tr></table>
+  const header = `<tr><td align="center" bgcolor="${ink}" style="background-color:${ink};padding:${staff ? '16px' : '28px'} 0">
+    <img src="${logo}" alt="Saloon Beach Bar" width="${staff ? 105 : 164}" style="display:block;max-width:90%;height:auto;color:#fffaf0;font:18px Georgia,serif">
   </td></tr>`;
   // The decoration is optional. Every actionable detail is live text.
   return `<!doctype html><html lang="${tr('en','el')}"><head>
@@ -76,7 +72,6 @@ function renderEmail({staff, thanks, info, preview, signature, lead, booking, re
     <title>${escape(info.title)}</title>
     <style>@media screen and (max-width:480px){
       .frame{padding:0!important}.content{padding:24px 5%!important}
-      .masthead{padding:32px 0!important}
       h1{font-size:28px!important;line-height:34px!important}
     }</style>
   </head><body style="margin:0;padding:0;background-color:#e9dfd0">

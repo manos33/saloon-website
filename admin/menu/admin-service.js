@@ -13,7 +13,7 @@ function profileFields(item,categoryId) {
         </details>`).join('')}
       <p>Tasting notes</p>${buildLangInputs('wine_notes',profile.notes||{},true,false)}
       <p>Food recommendations</p>${buildLangInputs('wine_food',profile.food||{},false,false)}
-      <small>Link to individual dishes under Discover → Combos &amp; Pairings.</small>
+      <small>Link to individual dishes under Menu → Pairings.</small>
     </div>
     <div id="cocktailFields" ${type==='cocktail'?'':'hidden'}>
       <p>Rate from 1 to 5. Leave unknown values blank. Strength is a sensory rating.</p>
@@ -52,11 +52,15 @@ const week=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function renderSchedules() {
   const now=MenuContent.localMinute();
   const rules=studio.doc.offers||[];
-  const cards=['special','happy'].map(kind=>{
+  const schedules=byId('discoverSchedules');
+  const selection=schedules.dataset.selection;
+  const kinds=selection==='specials'?['special']:selection==='happy'?['happy']:['special','happy'];
+  const cards=kinds.map(kind=>{
       const special=kind==='special';
       const disabled=studio.doc.settings[special?'specials':'happy']===false;
       const rows=rules.filter(r=>r.kind===kind);
       return `<section class="card schedule" data-schedule="${kind}"><h2>${special?"Today's specials":"Happy Hour"}</h2>
+      ${sectionVisible(special?'specials':'happy')?'':'<p>Hidden on Discover. Use the eye in All sections to show it.</p>'}
       <p>${special?'Feature selected products for one day. Products on an active deal appear only in Happy Hour.':'Choose products or entire groups. Overlapping deals use the lowest price and never stack.'}</p>
       <div class="tools">
         <button class="btn btn-olive" onclick="openSchedule('${kind}')">＋ ${special?'Choose specials':'Add Happy Hour'}</button>
@@ -70,11 +74,12 @@ function renderSchedules() {
         <button class="btn btn-ghost" onclick="openSchedule('${kind}','${r.id}')">Edit selection</button>
       </article>`).join('')}</section>`;
     }).join('');
-  byId('discoverPricing').innerHTML=`<h2>Specials &amp; Happy Hour</h2>
+  byId('discoverPricing').innerHTML=`<h2>Discount pricing</h2>
     <p>Athens time · ${now.replace('T',' · ')} · Hiding the list leaves discounted prices active.</p>
-    <div class="tools">${[['specials','Show today’s specials'],['happy','Show Happy Hour list'],['happyPricing','Enable Happy Hour pricing']].map(([key,title])=>
-      `<label class="check-pill"><input type="checkbox" ${state.settings[discoverFlags[key]]===false?'':'checked'} onchange="changeDiscover('${key}',0,this.checked)"> ${title}</label>`).join('')}</div>`;
-  byId('discoverSchedules').innerHTML=cards;
+    <div class="tools"><label class="check-pill"><input type="checkbox" ${state.settings.happy===false?'':'checked'} onchange="changeDiscover('happyPricing',0,this.checked)"> Enable Happy Hour pricing</label></div>`;
+  byId('discoverPricing').hidden=selection==='specials';
+  schedules.classList.toggle('grid-2',kinds.length>1);
+  schedules.innerHTML=cards;
 }
 function openSchedule(kind,id) {
   const rule=studio.doc.offers?.find(r=>r.id===id);
@@ -211,14 +216,18 @@ function openSchedule(kind,id) {
   };
 }
 function publishChecks(doc) {
-  const warnings=[];
+  const warnings=brokenCombos(doc).map(card=>esc(getLabel(card.title))+' · Destination is missing, hidden or empty. Edit this card in Discover before publishing.');
+  const visible=doc.items.filter(i=>listedProduct(doc,i));
+  if(!visible.some(i=>servingNow(i)&&!i.is_sold_out)) warnings.push('No products are available right now. Check serving hours and stock.');
+  const changed=doc.items.filter(i=>studio.published?.items.some(p=>p.id===i.id && !!p.is_sold_out!==!!i.is_sold_out));
+  if(changed.length) warnings.push('Publishing changes availability for '+changed.map(i=>esc(getLabel(i.name))).join(', ')+'.');
   for(const item of doc.items.filter(i=>i.is_visible)) {
     const name=esc(getLabel(item.name)||'Untitled product');
     if((item.variants?.length?item.variants:[item]).some(v=>!Number.isFinite(Number(v.price))||Number(v.price)<1)) warnings.push(name+' · Review price below €1 or missing');
     const missing=doc.languages.filter(l=>l.is_visible&&l.is_mandatory&&!item.name?.[l.code]);
     if(missing.length) warnings.push(name+' · Missing name in '+missing.map(l=>esc(l.code)).join(', '));
   }
-  for(const offer of doc.offers||[]) if(offer.enabled&&!doc.items.some(i=>Service.matches(offer,i)&&i.is_visible&&!i.is_sold_out))
+  for(const offer of doc.offers||[]) if(offer.enabled&&!doc.items.some(i=>Service.matches(offer,i)&&listedProduct(doc,i)&&!i.is_sold_out))
     warnings.push('A schedule has no available products.');
-  return warnings.length?`<details class="publish-checks"><summary>${warnings.length} details to review</summary>${warnings.map(w=>`<p>${w}</p>`).join('')}</details>`:'';
+  return warnings.length?`<details class="publish-checks" open><summary>${warnings.length} details to review</summary>${warnings.map(w=>`<p>${w}</p>`).join('')}</details>`:'';
 }

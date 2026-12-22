@@ -6,12 +6,14 @@ const staffId = 'c2fb5cd2-1872-4c48-bdf0-e0be1549df5d';
 async function fixture() {
   const sql = await PGlite.create();
   await sql.exec(`create schema auth; create schema saloon;
+    create table saloon.activity(actor uuid,area text,summary text);
     create table saloon.staff(user_id uuid primary key, role text);
     insert into saloon.staff values ('${staffId}', 'owner');
     create table auth.users(id uuid primary key);
     create role anon; create role authenticated; create role service_role bypassrls;
     insert into auth.users values ('${staffId}');`);
   await sql.exec(readFileSync(join(__dirname,'../supabase/migrations/202612210001_reservations.sql'),'utf8'));
+  await sql.exec(readFileSync(join(__dirname,'../supabase/migrations/202612220002_booking_tools.sql'),'utf8'));
   await sql.query('insert into public.reservation_staff values ($1)',[staffId]);
   const mail = new Map();
   const calls = [];
@@ -37,6 +39,10 @@ async function fixture() {
       case 'record_reservation_delivery':
         return Response.json((await query('select record_reservation_delivery($1,$2,$3) as known',
           [body.message_id,body.outcome,body.event_time]))[0].known);
+      case 'reservation_calendar':
+        return Response.json((await query('select reservation_calendar($1,$2) as data',[body.staff_id,body.month_start]))[0].data);
+      case 'manage_booking':
+        return Response.json((await query('select manage_booking($1,$2,$3) as data',[body.staff_id,body.operation,body.fields]))[0].data);
       case 'reservation_page':
         return Response.json((await query('select reservation_page($1,$2,$3,$4,$5) as rows',
           [body.staff_id,body.state_filter,body.day_filter,body.term,body.page_number]))[0].rows);

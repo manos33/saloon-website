@@ -343,7 +343,6 @@
           <button data-area="reservations"><i class="fa-solid fa-calendar-days"></i> Reservations <span id="pending-count" aria-live="polite" hidden></span></button>
           <button data-area="menu"><i class="fa-solid fa-utensils"></i> Menu</button>
           <button data-area="discover"><i class="fa-solid fa-compass"></i> Discover</button>
-          <button data-area="appearance"><i class="fa-solid fa-palette"></i> Design</button>
           <button data-area="settings"><i class="fa-solid fa-sliders"></i> Settings</button>
           <button data-area="seasons"><i class="fa-solid fa-layer-group"></i> Collections</button>
         </nav>
@@ -354,10 +353,11 @@
         <button class="tab-btn" data-tab="insights">Analytics</button>
         <button class="tab-btn" data-tab="reservations">Reservations</button>
         <button class="tab-btn" data-tab="menu">Categories &amp; products</button>
+        <button class="tab-btn" data-tab="pairings">Pairings</button>
         <button class="tab-btn" data-tab="stock">Live availability</button>
         <button class="tab-btn" data-tab="discover">Discover</button>
-        <button class="tab-btn" data-tab="appearance">Design</button>
         <button class="tab-btn" data-tab="settings">General</button>
+        <button class="tab-btn" data-tab="appearance">Design</button>
         <button class="tab-btn" data-tab="texts">Wording</button>
         <button class="tab-btn" data-tab="languages">Languages</button>
         <button class="tab-btn" data-tab="team">Staff access</button>
@@ -371,7 +371,22 @@
             <h1 class="panel-title">Reservations</h1>
             <p class="panel-sub">Mastichari, Kos · All times are local</p>
           </div>
-          <button type="button" class="btn btn-ghost" id="refresh-bookings">Refresh</button>
+          <div class="booking-actions">
+            <button type="button" class="btn btn-ghost" id="refresh-bookings">Refresh</button>
+            <button class="btn btn-ghost" id="booking-limits" hidden>Capacity</button>
+            <button class="btn btn-olive" id="booking-new" disabled>+ New booking</button>
+          </div>
+        </div>
+        <dialog id="booking-editor" aria-labelledby="editor-heading"></dialog>
+        <div id="booking-schedule" hidden>
+          <div class="booking-month">
+            <button class="btn btn-ghost" id="month-back" aria-label="Previous month">‹</button>
+            <h2 id="month-name"></h2>
+            <button class="btn btn-ghost" id="month-forward" aria-label="Next month">›</button>
+          </div>
+          <div id="month-grid"></div>
+          <p class="booking-key">Bookings · Guests · <strong>Pending requests</strong> &nbsp; + means a minimum count. Select a day for all visits.</p>
+          <div id="booking-usage"></div>
         </div>
         <div class="booking-filters">
           <label class="booking-customer">Customer<input id="booking-search" class="input" type="search" autocomplete="off" maxlength="100" placeholder="Name, email or phone"></label>
@@ -460,46 +475,16 @@
         </div>
       </section>
 
-      <!-- TAB 3: DISCOVER & COMBOS -->
+      <section class="tab-panel" id="tab-pairings"><div id="pairingEditor" class="card"></div></section>
       <section class="tab-panel" id="tab-discover">
         <div class="panel-header">
           <div>
             <h1 class="panel-title">Discover</h1>
-            <p class="panel-sub">Drag sections into order. Tap a section to change its content.</p>
+            <p class="panel-sub" id="discoverHint">Select a section to edit it. Drag to reorder. The eye controls visibility only.</p>
+            <button type="button" class="btn btn-ghost btn-sm" id="discoverBack" hidden>← All sections</button>
           </div>
-          <button class="btn btn-olive" onclick="previewMenu(true)"><i class="fa-solid fa-mobile-screen"></i> Preview Discover</button>
         </div>
-        <nav id="discoverTools" aria-label="Discover tools">
-          <button type="button" data-tool="layout" aria-pressed="true">Page layout</button>
-          <button type="button" data-tool="offers">Specials &amp; Happy Hour</button>
-          <button type="button" data-tool="events">Upcoming</button>
-          <button type="button" data-tool="combos">Combos &amp; Pairings</button>
-          <button type="button" data-tool="quizzes">Quizzes</button>
-          <details id="discoverMore">
-            <summary>Text, media &amp; settings</summary>
-            <div class="shared-shortcuts">
-              <button type="button" data-tool="texts">Wording</button>
-              <button type="button" data-tool="languages">Languages</button>
-              <button type="button" data-tool="appearance">Media &amp; design</button>
-              <button type="button" data-tool="settings">Settings</button>
-            </div>
-          </details>
-        </nav>
-
-        <div data-discover-panel="layout" class="discover-columns">
-          <div class="card" id="discoverEditor"></div>
-          <aside class="card discover-links">
-            <h2>Featured content</h2>
-            <p>Choose featured products, change photos and links, or update individual cards.</p>
-            <button onclick="editDiscoverCopy('highlights')"><i class="fa-solid fa-utensils"></i> Chef highlights &amp; destinations</button>
-            <button onclick="editDiscoverCopy('coffee')"><i class="fa-solid fa-mug-hot"></i> Coffee story &amp; artwork</button>
-            <button onclick="editDiscoverCopy('hookah')"><i class="fa-solid fa-link"></i> Hookah logo &amp; Instagram</button>
-            <button onclick="editDiscoverCopy('photos')"><i class="fa-solid fa-camera"></i> Polaroid packages &amp; prices</button>
-            <button onclick="editDiscoverCopy('sunset')"><i class="fa-regular fa-sun"></i> Sunset times &amp; text</button>
-            <button onclick="editDiscoverCopy('spotify')"><i class="fa-brands fa-spotify"></i> Playlist &amp; button</button>
-          </aside>
-        </div>
-
+        <div data-discover-panel="layout" class="card" id="discoverEditor"></div>
         <div data-discover-panel="offers" hidden>
           <div id="discoverPricing" class="card"></div>
           <div id="discoverSchedules" class="grid-2"></div>
@@ -518,50 +503,24 @@
             </div>
             <div id="discoverCombos"></div>
           </div>
-          <div id="pairingEditor" class="card"></div>
-        </div>
-        <div data-discover-panel="quizzes" hidden>
-          <div class="card">
-            <h2>Quiz questions &amp; answers</h2>
-            <p>Edit the opening card, questions, answers and default result text in each language.</p>
-            <div class="tools">
-              <button class="btn btn-ghost" onclick="editDiscoverCopy('cocktails',true)">Cocktail quiz</button>
-              <button class="btn btn-ghost" onclick="editDiscoverCopy('pairing',true)">Pairing quiz</button>
-            </div>
-          </div>
-          <form id="quizEditor" class="card"></form>
-        </div>
-        <div id="discoverShared" data-discover-panel="shared" hidden>
-          <p class="tip-banner"><i class="fa-solid fa-circle-info"></i> These controls are shared across this menu. Changes also apply outside Discover.</p>
-          <div id="discoverSharedBody"></div>
         </div>
       </section>
 
-      <!-- TAB 4: ALL SITE TEXTS -->
       <section class="tab-panel" id="tab-texts">
         <div class="panel-header">
           <div>
             <h1 class="panel-title">Menu wording</h1>
             <p class="panel-sub">Edit every heading, banner, subtitle, button, and footer sentence.</p>
           </div>
-          <div style="display:flex; gap:8px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <input type="text" id="textSearchInput" class="input search-only-input" style="width:220px;" placeholder="Search sentences..." oninput="renderTexts()">
             <select class="select" style="width:auto" id="textSection" onchange="renderTexts()"><option value="">All areas</option></select>
           </div>
-        </div>
-        <div class="tools" id="wordingShortcuts" aria-label="Common areas">
-          <button class="btn btn-ghost btn-sm" onclick="LiveEditor.design('font')">Typography</button>
-          <button class="btn btn-ghost btn-sm" data-wording="header">Header</button>
-          <button class="btn btn-ghost btn-sm" data-wording="welcome">Welcome</button>
-          <button class="btn btn-ghost btn-sm" data-wording="banner">Announcements</button>
-          <button class="btn btn-ghost btn-sm" data-wording="@discover">Discover</button>
-          <button class="btn btn-ghost btn-sm" data-wording="footer">Footer</button>
         </div>
         <p class="panel-sub">Wording saves automatically to the draft. English is the fallback. Use {query} for the search term in the empty search message.</p>
         <div id="textsList"></div>
       </section>
 
-      <!-- TAB 5: LANGUAGES -->
       <section class="tab-panel" id="tab-languages">
         <div class="panel-header">
           <div>
@@ -570,12 +529,16 @@
           </div>
           <button class="btn btn-primary" onclick="openLanguageModal()"><i class="fa-solid fa-plus"></i> Add Language</button>
         </div>
+        <details class="card" id="translationReview"><summary>Missing translations</summary>
+          <div class="tools"><select class="select" aria-label="Check language" id="checkLanguage"></select>
+            <input id="checkQuery" class="input" type="search" placeholder="Filter missing translations" aria-label="Filter missing translations"></div>
+          <div id="translationResults"></div>
+        </details>
         <div class="card">
           <div id="languagesList"></div>
         </div>
       </section>
 
-      <!-- TAB 6: SITE SETTINGS -->
       <section class="tab-panel" id="tab-appearance">
         <h1 class="panel-title">Design</h1>
         <p class="panel-sub">Choose a palette or fine-tune the colors. Changes save to your draft.</p>
@@ -615,7 +578,7 @@
       </div>
       <p id="phoneHint" role="status"></p>
     </aside>
-    <button id="phoneFloat" type="button" hidden><i class="fa-solid fa-mobile-screen"></i> Preview</button>
+    <button id="phoneFloat" type="button" hidden><i class="fa-solid fa-mobile-screen"></i> Visual editor</button>
     </div>
   </div>
 
@@ -715,6 +678,7 @@
           byId('tab-dashboard').replaceChildren();
           byId('tab-insights').replaceChildren();
           byId('modalBody').replaceChildren();
+          stopServiceSummary();
           reservationInbox.stop();
           studio.role=null;
           studio.doc=null;
@@ -725,7 +689,7 @@
           byId('tab-stock').replaceChildren();
           byId('tab-team').replaceChildren();
           studio.undo=[];studio.redo=[];
-          textDrafts.clear();settingsDirty=false;appearanceDirty=false;quizDirty=false;chosen.clear();
+          textDrafts.clear();settingsDirty=false;appearanceDirty=false;chosen.clear();
           document.getElementById('adminApp').style.display = 'none';
         }
       });
@@ -754,7 +718,7 @@
       document.getElementById('loginScreen').style.display = 'none';
       try {
         await startStudio();
-        if (studio.role==='owner') {
+        if (['owner','reservations'].includes(studio.role)) {
           reservationInbox.start();
           if (location.hash==='#reservations') goToWorkspace('reservations');
         }
@@ -770,7 +734,8 @@
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
         btn.classList.add('active');
-        syncDiscoverTools(btn.dataset.tab==='discover');
+        if(btn.dataset.tab==='languages') renderTranslationReview();
+        if(btn.dataset.tab==='discover') openDiscoverTool('layout');
         document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
         syncWorkspace(btn.dataset.tab);
         loadStudioPanel(btn.dataset.tab);
@@ -836,9 +801,9 @@
       renderCombos();
       renderTexts();
       renderLanguages();
+      renderTranslationReview();
       if (!settingsDirty) renderSettings();
       if (!appearanceDirty) renderPresentation();
-      if (!quizDirty) renderQuizEditor();
       LiveEditor.refresh();
     }
 
@@ -1016,6 +981,7 @@
     function openSubcategoryModal(id = null) {
       const sub = id ? state.subcategories.find(s => s.id === id) : null;
       const catId = sub?.category_id || state.selectedCatId;
+      const layout=sub?.layout || ((state.presentation['grid_'+sub?.slug] ?? sub?.slug==='cat-appetizers')?'grid':'list');
       const selectedIcon = sub?.icon || 'fa-utensils';
       state.modalExtras = sub?.extras?.length ? JSON.parse(JSON.stringify(sub.extras)) : [];
       const catOptions = state.categories.map(c =>
@@ -1058,7 +1024,7 @@
           </label>
           <label class="field-label">Guest layout
             <select class="select" id="subLayout" onchange="byId('spiritFields').hidden=this.value!=='spirits'">
-              ${Object.entries({'':'Use Design settings',list:'Product list',signature:'Signature cocktail cards',spirits:'Spirit collection',smoothies:'Smoothies'}).map(([v,label])=>`<option value="${v}" ${sub?.layout===v?'selected':''}>${label}</option>`).join('')}
+              ${Object.entries({list:'Product list',grid:'Appetizers grid',signature:'Signature cocktail cards',spirits:'Spirit collection',smoothies:'Smoothies'}).map(([v,label])=>`<option value="${v}" ${layout===v?'selected':''}>${label}</option>`).join('')}
             </select>
           </label>
           <div class="lang-box">
@@ -1122,7 +1088,7 @@
     }
 
     async function deleteSubcategory(id) {
-      if (!confirm('Delete this subcategory? (Products inside will stay in the tab without a subcategory.)')) return;
+      if (!confirm('Delete this subcategory? Products will stay in the category. Linked promo cards will be hidden and unlinked.')) return;
       const { error } = await draftRow('menu_subcategories','delete',id);
       if (error) return alert(error.message);
       if (state.selectedSubcatId === id) state.selectedSubcatId = 'all';
@@ -1350,7 +1316,7 @@
 
 
     async function deleteCategory(id) {
-      if (!confirm('Delete this category AND all products inside it?')) return;
+      if (!confirm('Delete this category AND all products inside it? Linked promo cards will be hidden and unlinked.')) return;
       const { error } = await draftRow('menu_categories','delete',id);
       if (error) return alert(error.message);
       if (state.selectedCatId === id) state.selectedCatId = null;
@@ -1790,11 +1756,11 @@
       const area=byId('textSection');
       if (area.options.length===1) {
         area.add(new Option('Discover page','@discover'));
-        for (const section of new Set(state.texts.map(t=>t.section))) area.add(new Option(section,section));
+        for (const section of new Set(state.texts.map(t=>t.section))) if(section!=='discover') area.add(new Option(section,section));
       }
       const discoverOnly=area.value==='@discover'?discoverTextKeys():null;
       const q = (document.getElementById('textSearchInput').value || '').toLowerCase();
-      const filtered = state.texts.filter(t=>discoverOnly?discoverOnly.has(t.key):!area.value || area.value===t.section).filter(t =>
+      const filtered = state.texts.filter(t=>discoverOnly?t.section==='discover'||discoverOnly.has(t.key):!area.value || area.value===t.section).filter(t =>
         !q || t.key.toLowerCase().includes(q) || t.description.toLowerCase().includes(q) || JSON.stringify(t.translations).toLowerCase().includes(q)
       );
       document.getElementById('textsList').innerHTML = filtered.map(t => `
@@ -1935,6 +1901,7 @@
     // =========================================================================
     // 6. SITE SETTINGS
     // =========================================================================
+    const menuFeatures=Object.entries(Service.features).filter(([key])=>!['specials','happy'].includes(key));
     function renderSettings() {
       const s = state.settings || {};
       const toggleRow = (id, label, checked) => `
@@ -1946,17 +1913,14 @@
 
       document.getElementById('settingsFormWrap').innerHTML = `
         <div class="card">
-          <div class="card-header"><span class="card-title">Experience &amp; Toggles</span></div>
-          ${Object.entries(Service.features).map(([k,label])=>toggleRow('feature_'+k,label,s[k]!==false)).join('')}
+          <div class="card-header"><span class="card-title">Menu options</span></div>
+          ${menuFeatures.map(([k,label])=>toggleRow('feature_'+k,label,s[k]!==false)).join('')}
           ${toggleRow('set_analytics','Collect anonymous usage counts',s.analytics===true)}
           ${toggleRow('set_show_snow', 'Show Winter Snowfall Effect', s.show_snow)}
           ${toggleRow('set_show_winter_badge', 'Show Seasonal Edition Badge', s.show_winter_badge)}
           ${toggleRow('set_show_announce_bar', 'Show Top Announcement Banner', s.show_announce_bar)}
           ${toggleRow('set_show_food', 'Enable Food Section', s.show_food_section !== false)}
           ${toggleRow('set_show_drinks', 'Enable Drinks Section', s.show_drinks_section !== false)}
-          ${toggleRow('set_show_quiz', 'Show Cocktail Quiz in Discover', s.show_cocktail_quiz !== false)}
-          ${toggleRow('set_show_sunset', 'Show Sunset Timer Card', s.show_sunset_timer !== false)}
-          ${toggleRow('set_show_spotify', 'Show Spotify Card', s.show_spotify_card !== false)}
           <div class="grid-2" style="margin-top:14px;">
             <div class="field-group">
               <label class="field-label">Default Tab</label>
@@ -2004,26 +1968,19 @@
             <label class="field-label">Google Maps URL</label>
             <input class="input" type="url" id="set_maps" placeholder="No default link" value="${esc(s.maps_url || '')}">
           </div>
-          <div class="field-group">
-            <label class="field-label">Spotify Playlist URL</label>
-            ${businessLink('set_spotify','spotify_url',s.spotify_url)}
-          </div>
         </div>
       `;
     }
 
     function collectSettings() {
       return {
-        ...Object.fromEntries(Object.keys(Service.features).map(k=>[k,byId('feature_'+k).checked])),
+        ...Object.fromEntries(menuFeatures.map(([k])=>[k,byId('feature_'+k).checked])),
         analytics: byId('set_analytics').checked,
         show_snow: document.getElementById('set_show_snow').checked,
         show_winter_badge: document.getElementById('set_show_winter_badge').checked,
         show_announce_bar: document.getElementById('set_show_announce_bar').checked,
         show_food_section: document.getElementById('set_show_food').checked,
         show_drinks_section: document.getElementById('set_show_drinks').checked,
-        show_cocktail_quiz: document.getElementById('set_show_quiz').checked,
-        show_sunset_timer: document.getElementById('set_show_sunset').checked,
-        show_spotify_card: document.getElementById('set_show_spotify').checked,
         default_mode: document.getElementById('set_default_mode').value,
         default_theme: document.getElementById('set_default_theme').value,
         announce_target: document.getElementById('set_announce_target').value.trim() || 's0',
@@ -2032,7 +1989,6 @@
         phone: document.getElementById('set_phone').value.trim(),
         instagram_url: overrideValue(byId('set_ig')),
         maps_url: document.getElementById('set_maps').value.trim(),
-        spotify_url: overrideValue(byId('set_spotify')),
         updated_at: new Date().toISOString()
       };
     }
@@ -2056,6 +2012,7 @@
   <script src="admin-service.js"></script>
   <script src="admin-events.js"></script>
   <script src="admin-discover.js"></script>
+  <script src="admin-review.js"></script>
   <script src="admin-workspace.js"></script>
   <script src="admin-live.js"></script>
   <script src="../reservations.js"></script>

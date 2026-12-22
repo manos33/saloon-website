@@ -5,7 +5,7 @@ const LiveEditor=(()=>{
   let ready=false,editing=true,before=false,theme=null,collectionId,focusOn,renderTimer;
   let saveTimer,writing,revision=0,session=0;
   const modal=()=>document.querySelector('#modalBackdrop.open form');
-  const pending=()=>appearanceDirty||settingsDirty||quizDirty||textDrafts.size>0;
+  const pending=()=>appearanceDirty||settingsDirty||textDrafts.size>0;
   function notice(message) {
     const status=byId('draftProgress');
     if(status) status.textContent=message;
@@ -29,7 +29,6 @@ const LiveEditor=(()=>{
     const token=session,n=revision;
     const appearance=appearanceDirty?collectPresentation():null;
     const settings=settingsDirty?collectSettings():null;
-    const quiz=quizDirty?quizSelections():null;
     const rows=[];
     for(const [key,translations] of textDrafts) {
       const row=state.texts.find(t=>t.key===key);
@@ -47,9 +46,9 @@ const LiveEditor=(()=>{
     notice('Saving draft…');
     writing=editDraft(doc=>{
       if(settings) Object.assign(doc.settings,settings);
-      if(appearance||quiz) {
+      if(appearance) {
         const previous=doc.texts.find(t=>t.key===MenuContent.configKey)?.translations;
-        setDiscoverText(doc,MenuContent.configKey,{...previous,...appearance,...quiz});
+        setDiscoverText(doc,MenuContent.configKey,{...previous,...appearance});
       }
       for(const row of rows) {
         setDiscoverText(doc,row.key,row.translations);
@@ -58,7 +57,7 @@ const LiveEditor=(()=>{
     }).then(()=>{
       if(token!==session) return false;
       if(settings) state.settings={...state.settings,...settings};
-      if(appearance||quiz) state.presentation={...state.presentation,...appearance,...quiz};
+      if(appearance) state.presentation={...state.presentation,...appearance};
       for(const row of rows) Object.assign(state.texts.find(t=>t.key===row.key),row,{published:true});
       if(revision!==n) {
         clearTimeout(saveTimer);
@@ -67,8 +66,9 @@ const LiveEditor=(()=>{
         return false;
       }
       textDrafts.clear();
-      appearanceDirty=settingsDirty=quizDirty=false;
+      appearanceDirty=settingsDirty=false;
       renderDiscoverEditor();
+      if(byId("translationReview").open) renderTranslationReview();
       notice('Draft saved');
       return true;
     }).catch(error=>{
@@ -147,8 +147,8 @@ const LiveEditor=(()=>{
     const form=modal();
     if(!before) {
       if(settingsDirty) Object.assign(doc.settings,collectSettings());
-      if(appearanceDirty||quizDirty) setDiscoverText(doc,MenuContent.configKey,{
-        ...state.presentation,...(appearanceDirty?collectPresentation():{}),...(quizDirty?quizSelections():{})
+      if(appearanceDirty) setDiscoverText(doc,MenuContent.configKey,{
+        ...state.presentation,...collectPresentation()
       });
       for(const [key,values] of textDrafts) setDiscoverText(doc,key,{...values});
       const rename=document.querySelector('.inline-rename-input');
@@ -329,8 +329,7 @@ const LiveEditor=(()=>{
           (group&&(rule.categories?.includes(group.id)||rule.subcategories?.includes(group.id)))));
         if(matches.length===1) return openSchedule(matches[0].kind,matches[0].id);
       }
-      goToWorkspace('discover','layout');
-      return showDiscoverSection(key);
+      return goToWorkspace('discover',key);
     }
     const row=dropdownTitle?.closest('details')||target.closest('.cat-label[id]');
     const sub=row&&state.subcategories.find(s=>s.slug===row.id);
@@ -405,8 +404,11 @@ const LiveEditor=(()=>{
   },true);
   window.addEventListener('resize',size);
   if(window.ResizeObserver) new ResizeObserver(size).observe(glass.parentElement);
+  document.addEventListener('input',event=>{
+    if(studio.switching && event.target.closest('.workspace-shell,#modalBody')) event.stopImmediatePropagation();
+  },true);
   document.addEventListener('input',e=>{
-    if(e.target.closest('#presentationForm,#settingsFormWrap,#textsList,#quizEditor')) queue();
+    if(e.target.closest('#presentationForm,#settingsFormWrap,#textsList')) queue();
     else if(e.target.id==='sourceItem') follow('menu',getRow('item',e.target.value));
     else if(e.target.closest('#modalBody,.inline-price,.inline-rename-input,#pairingForm')) changed();
   });

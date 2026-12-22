@@ -66,16 +66,47 @@
 .booking-filters input {box-sizing:border-box}
 #booking-pages {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
 @media(max-width:1099px) {
-  #adminApp .tabs-bar {grid-template-columns:repeat(7,minmax(0,1fr))}
+  #adminApp .tabs-bar {grid-template-columns:repeat(6,minmax(0,1fr))}
   #adminApp .tabs-bar button {position:relative;flex-direction:column;min-width:0;font-size:13px}
   #pending-count {position:absolute;top:0;right:4px}
 }
 @media(max-width:760px) {
-  #adminApp .tabs-bar {grid-template-columns:repeat(4,minmax(0,1fr))}
-}
-@media(max-width:410px) {
   #adminApp .tabs-bar {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:360px) {
   .booking-filters {grid-template-columns:minmax(0,1fr)}
+}
+
+#adminApp.bookings-only :is(.workspace-side,.studio-bar,#liveDock,#phoneFloat,.workspace-tabs,#stockPanel,.tab-panel:not(#tab-reservations)) {display:none!important}
+#adminApp.bookings-only .workspace-shell {display:block!important;max-width:1280px}
+#booking-schedule {border-radius:16px;background:#fffcf7;padding:14px;margin-bottom:16px;border:1px solid var(--dark-sand)}
+.booking-month {display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.booking-month button {font-size:1.35rem;min-width:44px}
+.booking-month h2,#editor-heading {font-size:1.45rem}
+#month-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:.8rem}
+#month-grid span {color:var(--muted);padding:3px}
+#month-grid button {border:1px solid transparent;border-radius:8px;cursor:pointer;background:var(--cream);padding:6px 0;color:var(--dark);font:inherit;min-height:48px;font-weight:600}
+#month-grid button[aria-current] {border-color:var(--olive)}
+#month-grid button:hover {background:var(--sand)}
+#month-grid button[aria-pressed=true] {background:var(--olive);color:white}
+#month-grid small {font-size:.72rem;display:block;min-height:16px;font-weight:400}
+#month-grid strong,.booking-key strong {background:#ffe5cb;color:#8e3414;padding:1px 3px;border-radius:4px}
+.booking-key {margin:12px 0;font-size:.76rem;line-height:1.6;color:var(--muted)}
+#booking-usage {display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.87rem;line-height:1.5}
+#booking-usage p {width:100%;font-weight:600}
+#booking-usage div {display:grid;align-content:start;flex:1 1 185px;gap:4px;border-top:1px solid var(--sand);padding-top:8px}
+#booking-editor {margin:auto;width:min(560px,94%);max-height:92dvh;border:none;border-radius:18px;padding:24px;background:var(--cream);color:var(--dark)}
+#booking-editor::backdrop {background:#22150999}
+#booking-editor p {margin:12px 0;line-height:1.5;font-size:.92rem}
+.booking-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.booking-fields label {font-size:.82rem;font-weight:600;min-width:0}
+.booking-fields :is(.input,.select) {margin-top:5px;background:white;min-width:0;width:100%;font-size:1rem;min-height:44px}
+.booking-fields .wide {grid-column:1/-1}
+.mail-summary:empty,#booking-limits[hidden] {display:none}
+@media(max-width:600px){
+  #booking-schedule {padding:8px}
+  #month-grid {gap:2px}
+  #month-grid small {font-size:.66rem}
+  #booking-editor {padding:16px}
+  .booking-fields {grid-template-columns:1fr}
 }

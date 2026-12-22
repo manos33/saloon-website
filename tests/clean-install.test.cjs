@@ -30,4 +30,20 @@ test('New Saloon database, private owner access and accidental re-install protec
   const {rows:[{data}]}=await db.query("select public.saloon_studio('read') as data");
   assert.ok(data.draft.items.length>200);
   t.diagnostic(data.draft.items.length+' draft products');
+  // The combined upgrade is safe for an installation that already contains menu and booking records.
+  await db.exec("reset role; insert into public.reservations(id,service_date,slot,kind,guests,guest_name,email,phone,notes,lang) values(gen_random_uuid(),'2099-05-01','10:00','Table','2','Example','','','','en')");
+  await db.exec(read('upgrade-admin.sql'));
+  assert.equal((await db.query('select source from public.reservations')).rows[0].source,'Website');
+  await db.exec('set role service_role');
+  const owner='00000000-0000-4000-8000-000000000001';
+  const [{calendar}]=(await db.query("select public.reservation_calendar($1,'2099-05-01') calendar",[owner])).rows;
+  assert.equal(calendar.slots[0].pending,1);
+  assert.equal(calendar.manager,true);
+  await db.query("select public.manage_booking($1,'limits',$2)",[owner,{tables:40,sunbeds:null,basis:'hour'}]);
+  await db.exec('set role authenticated');
+  const [{log}]=(await db.query("select public.saloon_studio('activity') as log")).rows;
+  assert.equal(log[0].actor,'owner@example.invalid');
+  assert.match(log[0].summary,/Tables 40/);
+  const updated=(await db.query("select public.saloon_studio('read') as data")).rows[0].data;
+  assert.deepEqual(updated.draft,data.draft);
 });

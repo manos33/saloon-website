@@ -1,5 +1,7 @@
-// The same forms are shared by the sidebar, dashboard and Discover shortcuts.
-const workspaceParent={insights:'dashboard',stock:'menu',texts:'settings',languages:'settings',team:'settings',history:'seasons'};
+const workspaceParent={
+  insights:'dashboard',pairings:'menu',stock:'menu',appearance:'settings',
+  texts:'settings',languages:'settings',team:'settings',history:'seasons'
+};
 function syncWorkspace(tab) {
   const area=workspaceParent[tab]||tab;
   for(const button of document.querySelectorAll('[data-area]')) {
@@ -17,16 +19,15 @@ function syncWorkspace(tab) {
   nav.hidden=visible<2;
   closeStudioSearch();
 }
-function goToWorkspace(tab,tool) {
+function goToWorkspace(tab,section) {
   document.querySelector('[data-tab="'+tab+'"]').click();
-  if(tool) openDiscoverTool(tool);
   window.scrollTo(0,0);
+  if(section) showDiscoverSection(section);
 }
 document.querySelector('.workspace-shell').addEventListener('click',event=>{
   const wording=event.target.closest('[data-wording]');
   if(wording) {
-    if(byId('tab-discover').classList.contains('active')) openDiscoverTool('texts');
-    else goToWorkspace('texts');
+    goToWorkspace('texts');
     byId('textSection').value=wording.dataset.wording;
     byId('textSearchInput').value='';
     renderTexts();
@@ -39,7 +40,6 @@ document.querySelector('.workspace-shell').addEventListener('click',event=>{
 
 function renderDashboard() {
   const m=collection(),doc=studio.doc,now=MenuContent.localMinute();
-  const active=(doc.offers||[]).filter(rule=>doc.settings[rule.kind==='special'?'specials':'happy']!==false && Service.active(rule,now));
   const events=(doc.events||[]).filter(event=>['Upcoming','In progress','Scheduled'].includes(MenuContent.eventState(event,now)))
     .sort((a,b)=>a.start.localeCompare(b.start));
   const live=studio.collections.find(c=>c.live);
@@ -50,18 +50,24 @@ function renderDashboard() {
   byId('tab-dashboard').innerHTML=`
     <div class="panel-header"><div><h1 class="panel-title">${esc(m.name)} menu</h1>
       <p class="panel-sub">${live?'Guests see the published '+esc(live.name)+' menu.':'No menu is live yet.'}</p></div>
-      ${live?'<button class="btn btn-ghost" data-go="stock">Update live availability</button>':''}</div>
+    </div>
+    <div class="card today-summary"><h2>Live today · Athens</h2>
+      <div class="service-metrics">
+        ${byId('tab-reservations')?'<article id="todayBookings"><button data-go="reservations" id="openToday">Reservations →</button><b>…</b><small>Checking today’s arrivals</small></article>':''}
+        <div id="serviceSummary"><article><button data-go="stock">Live availability →</button><small>Loading service details…</small></article></div>
+      </div>
+    </div>
     <div class="card dashboard-draft">
       <div><h2>${doc.categories.length} categories · ${doc.items.length} products</h2>
       <p>Last updated ${timestamp(m.updated)} · Athens</p></div>
       <button class="btn btn-olive" data-go="menu">Edit menu</button>
     </div>
-    <div class="grid-2">
-      ${card('Active offers in draft','discover','offers',active.map(r=>r.kind==='special'?
-        "Today's specials · "+r.products.length+' selected':'Happy Hour · '+dealTitle(r)+' · '+r.from+' – '+r.until),'No offers running right now.')}
+    <div>
       ${card('Upcoming in draft','discover','events',events.map(e=>getLabel(e.title)+' · '+(e.allDay?e.start.slice(0,10):e.start.replace('T',' · '))),'No upcoming events.')}
     </div>
 `;
+  updateServiceSummary();
+  if(typeof reservationInbox!=='undefined') reservationInbox.dashboard();
 }
 
 const studioFind=byId('studioFind'),studioResults=byId('studioResults');
@@ -94,12 +100,17 @@ function searchWorkspace() {
     },Object.values(row.name).join(' '));
   }
   for(const button of document.querySelectorAll('.workspace-tabs button,[data-area]')) {
-    if(['appearance','discover'].includes(button.dataset.tab)) continue;
-    add(button.textContent.trim(),'Workspace',()=>goToWorkspace(button.dataset.tab||button.dataset.area));
+    const tab=button.dataset.tab||button.dataset.area;
+    const area=button.hasAttribute('data-area');
+    if(!area && document.querySelector('[data-area="'+tab+'"]')) continue;
+    const label=button.innerText?.replace(/\s+/g," ").trim() || button.textContent.replace(/\s+/g,' ').trim();
+    add(label,'Workspace',()=>goToWorkspace(tab),area?document.querySelector('[data-tab="'+tab+'"]').textContent:'');
   }
-  for(const button of discoverTools.querySelectorAll('[data-tool]')) {
-    add(button.textContent,'Discover',()=>goToWorkspace('discover',button.dataset.tool),
-      ({offers:'discounts promotions',events:'events',combos:'recommendations'})[button.dataset.tool]||'');
+  for(const [key,name] of Object.entries(Service.sections)) {
+    const aliases={happy:'happy hour pricing discounts promotions offers',specials:'today’s specials',events:'upcoming events',
+      cocktails:'quizzes',pairing:'quizzes',photos:'polaroid',spotify:'spotify_url',sunset:'sunset times'};
+    add(name,'Discover',()=>goToWorkspace('discover',key),[sectionHints[key],aliases[key],
+      ...(sectionAssets[key]||[]).map(asset=>MenuContent.assets[asset])].join(' '));
   }
   for(const field of document.querySelectorAll('#settingsFormWrap [id],#presentationForm [data-setting]')) {
     const key=field.dataset.setting||field.id;
@@ -109,8 +120,7 @@ function searchWorkspace() {
     const design=!!field.dataset.setting;
     add(title?.slice(0,65)||key,design?'Design':'Settings',()=>{
       goToWorkspace(design?'appearance':'settings');
-      const details=field.closest('details');
-      if(details) details.open=true;
+      for(let details=field.closest('details');details;details=details.parentElement.closest('details')) details.open=true;
       field.focus({preventScroll:true});
       (label||field).scrollIntoView?.({block:'center'});
     },key);

@@ -60,13 +60,45 @@ async function listBookings(db, params, staffId, search) {
   let term;
   try { term = decodeURIComponent(search || '').trim(); } catch { return fail(400,'search'); }
   if (term.length > 100 || term.includes('\0')) return fail(400,'search');
-  const [rows, pending] = await Promise.all([
+  const month = (params.get('month') || '') + '-01';
+  const today = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Athens'}).format(new Date());
+  const month_start = validDay(month) ? month : (validDay(date)?date:today).slice(0,7)+'-01';
+  const [calendar, rows, pending] = await Promise.all([
+    db('rpc/reservation_calendar',{staff_id:staffId,month_start}),
     db('rpc/reservation_page',{staff_id:staffId,state_filter:statuses.includes(status)?status:null,
       day_filter:validDay(date)?date:null,term,page_number:page}),
     db('reservations?select=id,created_at&status=eq.pending&order=created_at.desc,id.desc&limit=100')
   ]);
-  return reply(200,{ success:true, rows:rows.slice(0,30), more:rows.length>30,
+  return reply(200,{ success:true, calendar:{...calendar,month:month_start.slice(0,7)}, rows:rows.slice(0,30), more:rows.length>30,
     pending:pending.length, latest:pending[0]?.id ?? null, latestAt:pending[0]?.created_at ?? null });
+}
+
+function staffFields(body) {
+  const clean = key => typeof body[key] === 'string' ? body[key].trim() : '';
+  if (body.decision === 'limits') {
+    const {tables,sunbeds,basis}=body;
+    if (![tables,sunbeds].every(n=>n===null || (Number.isInteger(n) && n>=0 && n<=9999)) ||
+        !['hour','day'].includes(basis)) return null;
+    return {tables,sunbeds,basis};
+  }
+  if (!uuid.test(body.id)) return null;
+  const fields={id:body.id};
+  if (body.version!==undefined) {
+    if (!/^\d{4}-\d\d-\d\dT/.test(clean('version')) || !Number.isFinite(Date.parse(body.version))) return null;
+    fields.version=body.version;
+  }
+  if (staffActions.includes(body.decision)) return fields;
+  if (!['create','edit'].includes(body.decision)) return null;
+  if (body.decision==='edit' && !fields.version) return null;
+  for (const key of ['date','time','source','kind','guests','name','phone','email','notes','lang']) fields[key]=clean(key);
+  if (!validDay(fields.date) || !/^(00|0[89]|1\d|2[0-3]):00$/.test(fields.time) ||
+      !['Table','Sunbeds'].includes(fields.kind) || !['en','el'].includes(fields.lang) ||
+      (body.decision==='create' && !['Phone','Walk-in'].includes(fields.source)) ||
+      !/^(6\+|[1-9]\d{0,2})$/.test(fields.guests) || !fields.name || fields.name.length>141 ||
+      /[\r\n<>@:/]/.test(fields.name) || fields.notes.length>1500 || fields.email.length>254 ||
+      (fields.email && !/^[^\s@<>(),;"]+@[^\s@<>(),;"]+\.[^\s@<>(),;"]+$/.test(fields.email)) ||
+      (fields.phone && (!/^\+?[\d\s().-]{7,30}$/.test(fields.phone) || !/^\d{7,15}$/.test(fields.phone.replace(/\D/g,''))))) return null;
+  return fields;
 }
 
 export async function handle(request, context, env, transport = fetch) {
@@ -102,9 +134,11 @@ export async function handle(request, context, env, transport = fetch) {
       if (!staff.length) return fail(403,'staff');
       if (method === 'GET') return await listBookings(db,url.searchParams,user.id,request.headers.get("X-Booking-Search"));
       id = body.id;
-      if (!uuid.test(id) || !staffActions.includes(body.decision)) return fail(400,'invalid');
-      const result = await db('rpc/change_reservation',{booking_id:id, decision:body.decision, staff_id:user.id});
-      if (result !== 'saved') return fail(409,result);
+      const fields=staffFields(body);
+      if (!fields) return fail(400,'invalid');
+      const result = await db('rpc/manage_booking',{staff_id:user.id,operation:body.decision,fields});
+      if (result !== 'saved') return fail(result==='forbidden'?403:409,result);
+      if (!staffActions.includes(body.decision)) return reply(200,{success:true});
     }
     // A mail outage must never report an already saved request as a failed booking.
     const delivery = sendPending(db,env,id,transport).catch(()=>console.error('Reservation email queue unavailable'));

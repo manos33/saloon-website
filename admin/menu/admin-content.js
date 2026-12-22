@@ -76,12 +76,11 @@ function colorField(key,title) {
       oninput="if(this.value.length===7)this.previousElementSibling.value=this.value"></div>
     ${defaultsNote(original)}</div>`;
 }
-let settingsDirty=false, appearanceDirty=false, quizDirty=false;
-document.getElementById('quizEditor').oninput=()=>quizDirty=true;
+let settingsDirty=false, appearanceDirty=false;
 document.getElementById('settingsFormWrap').addEventListener('input',()=>settingsDirty=true);
 document.getElementById('presentationForm').addEventListener('input',()=>appearanceDirty=true);
 window.addEventListener('beforeunload',event=>{
-  if (settingsDirty || appearanceDirty || quizDirty || textDrafts.size || studio.busy) {
+  if (settingsDirty || appearanceDirty || textDrafts.size || studio.busy) {
     event.preventDefault();
     event.returnValue='';
   }
@@ -176,11 +175,12 @@ function presentationControls() {
 
 function renderPresentation() {
   const cfg=state.presentation;
-  const {field,check,highlights,months}=presentationControls();
+  const {field,check}=presentationControls();
+  const discoverAssets=new Set(Object.values(sectionAssets).flat());
   byId('presentationForm').innerHTML=`
     <details class="card">
         <summary class="card-title">Visible sections</summary>
-        ${Object.entries(MenuContent.blocks).map(([k,v])=>check(k,v,k!=='pairing')).join('')}
+        ${Object.entries(MenuContent.blocks).filter(([k])=>!Object.hasOwn(Service.sections,k)).map(([k,v])=>check(k,v)).join('')}
         ${check('wifi','Display guest Wi-Fi in the footer',false)}
         <p>Only enter public guest details in Settings. Hiding them does not make the database values private.</p>
     </details>
@@ -203,12 +203,7 @@ function renderPresentation() {
     <details class="card">
         <summary class="card-title">Media and links</summary>
       <p>Paste a public HTTPS address. Clear an override to restore the original.</p>
-      <div class="grid-2">${Object.entries(MenuContent.assets).map(([key,title])=>field(key,title,'url','https://')).join('')}</div>
-    </details>
-    <details class="card">
-        <summary class="card-title">Chef highlights</summary>
-      <p>Link a product to use its current name, price and section. Hidden or sold-out products disappear here. Edit notes and manual prices in Discover.</p>
-      ${highlights()}
+      <div class="grid-2">${Object.entries(MenuContent.assets).filter(([key])=>!discoverAssets.has(key)).map(([key,title])=>field(key,title,'url','https://')).join('')}</div>
     </details>
     <details class="card">
         <summary class="card-title">Announcement rotation</summary>
@@ -219,30 +214,10 @@ function renderPresentation() {
       <div id="extraBanners"></div>
       <button type="button" class="btn btn-ghost" onclick="addBanner()">Add announcement</button>
     </details>
-    <details class="card"><summary>Subcategory layouts</summary>
-      <p>Check a section to use the original appetizers grid. Leave it unchecked for the standard product list.</p>
-      ${state.subcategories.filter(sub=>!sub.layout).map(sub=>check('grid_'+sub.slug,getLabel(state.categories.find(c=>c.id===sub.category_id)?.name)+' / '+getLabel(sub.name),sub.slug==='cat-appetizers')).join('')}
-    </details>
-    <details class="card"><summary>Sunset times by month</summary>
-      <p>Leave blank to use the seasonal defaults. Times use the visitor’s local clock.</p>
-      ${months()}
-    </details>
     <button class="btn btn-olive" type="submit">Save design</button>`;
   for (const values of state.presentation.slides || []) addBanner(values);
 }
 
-function renderQuizEditor() {
-  byId('quizEditor').innerHTML=`
-    <h2>Quiz recommendations</h2>
-    <p>Choose a product to use its current name, description and price. Unavailable products drop out of the results. Use the quiz buttons above to edit wording.</p>
-    ${quizSelectors(state.presentation)}
-    <button class="btn btn-olive" type="submit">Save recommendations</button>`;
-}
-
-function quizSelections() {
-  return Object.fromEntries([...byId('quizEditor').querySelectorAll('[data-setting]')]
-    .map(el=>[el.dataset.setting,el.value]));
-}
 function collectPresentation() {
   const config = {separatePalettes:true,slides:[...byId('extraBanners').children].map(box=>
     Object.fromEntries([...box.querySelectorAll('input')].map(el=>[el.dataset.slideLang,el.value.trim()]))
@@ -270,13 +245,6 @@ async function savePresentation(translations) {
   state.presentation=translations;
   return true;
 }
-byId('quizEditor').onsubmit=async e=>{
-  e.preventDefault();
-  if(studio.role==='owner'&&quizDirty) return LiveEditor.save();
-  if (!await savePresentation({...state.presentation,...quizSelections()})) return;
-  quizDirty=false;
-  showToast('Recommendations saved to draft');
-};
 byId('presentationForm').onsubmit=async e=>{
   e.preventDefault();
   const config=collectPresentation();
@@ -298,14 +266,13 @@ function optionLabels(collection,idx,row) {
         oninput="state.${collection}[${idx}].label['${l.code}']=this.value">`).join('')}</div>`;
 }
 
-function previewMenu(discoverOnly=false) {
+function previewMenu(discoverOnly=byId('tab-discover').classList.contains('active')) {
   const settings={...state.settings,...collectSettings()};
   if (!settings.show_food_section && !settings.show_drinks_section) return alert('Keep at least one menu enabled.');
-  const config={...state.presentation,...collectPresentation(),...quizSelections()};
+  const config={...state.presentation,...collectPresentation()};
   if(discoverOnly) Object.assign(config,{splash:false,welcome:false,tour:false});
   if (!byId('presentationForm').checkValidity()) {
-    if(byId('tab-discover').classList.contains('active')) openDiscoverTool('appearance');
-    else document.querySelector('[data-tab="appearance"]').click();
+    goToWorkspace('appearance');
     byId('presentationForm').reportValidity();
     return;
   }
@@ -314,6 +281,7 @@ function previewMenu(discoverOnly=false) {
   frame.onload=()=>{
     const texts=state.texts.filter(t=>t.published || textDrafts.has(t.key)).map(t=>({...t,translations:textDrafts.get(t.key)||t.translations}));
     texts.push({key:MenuContent.configKey,translations:config});
+    if(discoverOnly) frame.contentWindow.initialMenu={id:'s0'};
     frame.contentWindow.postMessage({type:'preview-menu',data:{
       categories:state.categories,subcategories:state.subcategories,combos:state.combos,
       items:state.items,languages:state.languages,pairings:studio.doc.pairings||[],events:studio.doc.events||[],offers:studio.doc.offers||[],

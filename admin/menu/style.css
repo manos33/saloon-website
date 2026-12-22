@@ -3216,8 +3216,8 @@ body .mfooter { border-color:var(--dark-sand); }
 .pairing-link b { flex:none; }
 
 /* Compact guest header. Keep the optional content and admin settings available. */
-.mh-sub,.winter-edition-badge,.splash-winter-sub,.menu-signature,#announceBanner,
-#snow-toggle,#theme-toggle,#ambient-toggle,.nav-wrap .offers-tab,
+.mh-sub,.menu-signature,
+#snow-toggle,#theme-toggle,.nav-wrap .offers-tab,
 .view-discover .nav-wrap { display:none !important; }
 .mh { padding:15px 12px 12px; }
 .mh .mh-logo { font-size:clamp(26px,7.8vw,40px); line-height:44px; letter-spacing:1px; margin:0 !important; }
@@ -3736,3 +3736,7 @@ body:not(.compact-menu) .item.classic-cocktail,.classic-cocktail.expanded-produc
   .sig-illustration .sig-icon { height:52px; }
   .compact-menu .sig-illustration { display:none; }
 }
+
+/* Keep audio away from the language picker and the saved products button. */
+.mh .menu-preferences #ambient-toggle { position:fixed;left:12px;bottom:max(14px,env(safe-area-inset-bottom));top:auto;z-index:90; }
+.menu-loading .winter-edition-badge,.menu-loading #announceBanner,.menu-loading #ambient-toggle {display:none!important}

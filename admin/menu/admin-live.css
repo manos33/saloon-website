@@ -116,7 +116,7 @@ body:has(#liveDock.enlarged) {overflow:hidden}
 }
 .discover-row .section-edit {display:flex;align-items:center;text-align:left;gap:11px;
   background:none;color:var(--br);border:0;cursor:pointer;font:inherit;min-width:0}
-.section-edit>i,.section-library button>i {display:grid;place-items:center;flex:none;width:36px;height:36px;
+.section-edit>i {display:grid;place-items:center;flex:none;width:36px;height:36px;
   background:#fae7d3;color:var(--accent);border-radius:50%;font-size:15px}
 .section-edit small {color:var(--muted);font-size:13px;font-weight:400;margin-left:4px}
 .section-eye {position:relative;display:grid;place-items:center;width:36px;height:38px;color:var(--br)}
@@ -137,14 +137,10 @@ body:has(#liveDock.enlarged) {overflow:hidden}
 .section-more summary::-webkit-details-marker {display:none}
 .section-more div {position:absolute;z-index:5;right:0;top:100%;border-radius:13px;
   padding:6px;min-width:150px;box-shadow:0 10px 34px #5e38232e;background:var(--warm-card);border:1px solid var(--dark-sand)}
-.section-more button,.section-library button {display:flex;gap:9px;align-items:center;cursor:pointer;
+.section-more button {display:flex;gap:9px;align-items:center;cursor:pointer;
   background:var(--warm-card);color:var(--br);font:500 15px Jost,sans-serif;border:0;border-radius:9px;width:100%;padding:8px;text-align:left}
-.section-more button:hover,.section-library button:hover {background:var(--sand)}
-.section-library {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px;margin-top:16px}
-.section-library button {border:1px solid var(--dark-sand);padding:11px}
-.section-library small {margin-left:auto}
 @media(min-width:1100px) and (max-width:1450px) {
-  #adminApp .menu-grid,.discover-columns,#adminApp #discoverSchedules,#adminApp #settingsFormWrap {grid-template-columns:minmax(0,1fr)}
+  #adminApp .menu-grid,#adminApp #discoverSchedules,#adminApp #settingsFormWrap {grid-template-columns:minmax(0,1fr)}
   .category-picker {display:flex;gap:8px}
   .category-picker select {min-width:0}
   .category-picker:has([aria-expanded=false]) + #categoryTree {display:none}

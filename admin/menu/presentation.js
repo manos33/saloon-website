@@ -109,8 +109,8 @@ const applyPresentation = (() => {
     }
     for (const [selector,show] of [
       ['#winter-snow-layer,#snow-toggle',s.show_snow],
-      ['.winter-edition-badge,.splash-winter-sub',s.show_winter_badge],
-      ['#announceBanner',s.show_announce_bar!==false && !!one('.announce-slide')],['#ambient-toggle',config.sound],
+      ['.winter-edition-badge,.splash-winter-sub',s.show_winter_badge===true],
+      ['#announceBanner',s.show_announce_bar===true && !!one('.announce-slide')],['#ambient-toggle',config.sound],
       ['[data-mode=food],.welcome-btn:nth-child(2)',s.show_food_section],
       ['[data-mode=drinks],.welcome-btn:first-child',s.show_drinks_section]
     ]) all(selector).forEach(el=>visible(el,show!==false));

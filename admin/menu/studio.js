@@ -29,9 +29,15 @@ async function readCollection(id=null) {
 }
 async function startStudio() {
   studio.role=await remote('role');
-  if (!['owner','colleague'].includes(studio.role)) throw new Error('This Supabase account has no staff role yet.');
+  if (!['owner','colleague','reservations'].includes(studio.role)) throw new Error('This Supabase account has no staff role yet.');
   byId('adminApp').classList.toggle('stock-only',studio.role==='colleague');
-  if (studio.role==='owner') {
+  const bookingsOnly=studio.role==='reservations';
+  byId('adminApp').classList.toggle('bookings-only',bookingsOnly);
+  if (bookingsOnly) {
+    if(!byId('tab-reservations')) throw new Error('Use the combined staff dashboard for reservations.');
+    document.querySelector('.topbar-badge').textContent='Reservations';
+    goToWorkspace('reservations');
+  } else if (studio.role==='owner') {
     await readCollection();
     await loadAllData();
   } else {
@@ -43,11 +49,11 @@ async function startStudio() {
 }
 function canLeaveDraft() {
   if (studio.busy) return false;
-  return !(appearanceDirty||settingsDirty||quizDirty||textDrafts.size) || confirm('Leave without saving open form changes? Saved draft edits will remain.');
+  return !(appearanceDirty||settingsDirty||textDrafts.size) || confirm('Leave without saving open form changes? Saved draft edits will remain.');
 }
 function checkForms() {
-  if (!appearanceDirty && !settingsDirty && !quizDirty && !textDrafts.size) return true;
-  alert('Save pending edits in '+[quizDirty?'Discover → Quizzes':'',appearanceDirty?'Design':'',settingsDirty?'Settings':'',textDrafts.size?'Settings → Wording':''].filter(Boolean).join(', ')+' first.');
+  if (!appearanceDirty && !settingsDirty && !textDrafts.size) return true;
+  alert('Save pending edits in '+[appearanceDirty?'Settings → Design':'',settingsDirty?'Settings':'',textDrafts.size?'Settings → Wording':''].filter(Boolean).join(', ')+' first.');
   return false;
 }
 async function saveDraft(next,direction='edit') {
@@ -92,14 +98,18 @@ async function draftRow(table,action,id,values={},pair=null) {
       if (key==='languages' && rows[index]?.is_mandatory && (action==='delete'||values.is_visible===false))
         throw new Error('This language is mandatory.');
       if (action==='delete') {
-        rows.splice(index,1);
+        const [removed]=rows.splice(index,1);
+        if(key==='categories'||key==='subcategories') cleanDestinations(doc,removed,key);
         if (key==='categories') {
           doc.subcategories=doc.subcategories.filter(s=>s.category_id!==id);
           doc.items=doc.items.filter(i=>i.category_id!==id);
         }
         if (key==='subcategories') for (const product of doc.items) if (product.subcategory_id===id) product.subcategory_id=null;
         const ids=new Set(doc.items.map(i=>i.id));
-        if(doc.offers) for(const offer of doc.offers) offer.products=offer.products.filter(id=>ids.has(id));
+        for(const offer of doc.offers||[]) {
+          offer.products=(offer.products||[]).filter(id=>ids.has(id));
+          if(!offer.products.length&&!offer.categories?.length&&!offer.subcategories?.length) offer.enabled=false;
+        }
         if (doc.pairings) doc.pairings=doc.pairings.filter(p=>ids.has(p.source)&&ids.has(p.target));
         return;
       }
@@ -145,9 +155,11 @@ function renderStudio() {
       </div></article>`).join('')}</div>`;
   byId('tab-history').innerHTML=`<div class="panel-header"><h1 class="panel-title">${esc(m.name)} · Version history</h1>
     ${m.published&&m.dirty?'<button class="btn btn-ghost" onclick="studioAction(\'discard\')">Discard draft changes</button>':''}</div>
+    <details class="card" id="staffActivity"><summary>Staff activity · All collections</summary><div id="activityRows"></div></details>
     <p class="panel-sub">Times in Athens. Restore a publication to your draft, preview it, then publish when ready.</p>
     ${studio.history.map(h=>`<div class="item-row"><strong>#${h.id}</strong><div class="item-main">${esc(h.note)}<br><small>${timestamp(h.created)}</small></div>
       <button class="btn btn-ghost" onclick="studioAction('restore',undefined,{id:${h.id}})">Restore to draft</button></div>`).join('')||'<p>No published versions yet.</p>'}`;
+  if(byId('tab-history').classList.contains('active')) loadActivity();
 }
 function newCollection(id=studio.selected) {
   const source=collection(id);
@@ -172,6 +184,7 @@ async function reviewPublication() {
     JSON.stringify(before[key]??[])!==JSON.stringify(studio.doc[key]??[]));
   openModal('Publish '+m.name,`<form id="publishForm">
     ${publishChecks(studio.doc)}
+    ${publicationDetails(before,studio.doc)}
     <p>${m.live?'This version will be visible to customers.':m.scheduled?'This version will go live on '+timestamp(m.scheduled)+' in Athens.':'The live menu stays the same until you activate this collection.'}</p>
     <div class="tools">${changes.map(([,label])=>`<span class="badge-pill">${label}</span>`).join('')}</div>
     <label>Version note<input id="publishNote" class="input" placeholder="Menu update" maxlength="140"></label>
@@ -188,6 +201,7 @@ async function studioAction(action,id=studio.selected,payload={}) {
   const m=collection(id);
   if (action==='publish') {
     const doc=studio.doc;
+    if(payload.note && brokenCombos(doc).length) return alert('Fix or hide the linked cards listed in the review before publishing.');
     const enabled=doc.categories.filter(c=>c.is_visible && doc.settings['show_'+c.mode+'_section']!==false);
     if (!doc.items.some(i=>i.is_visible && enabled.some(c=>c.id===i.category_id) &&
         (!i.subcategory_id || doc.subcategories.some(s=>s.id===i.subcategory_id && s.is_visible)))) {
@@ -208,6 +222,12 @@ async function studioAction(action,id=studio.selected,payload={}) {
   }
   if (['discard','restore'].includes(action)&&!confirm('Replace the saved draft? The live menu will stay unchanged.')) return;
   if (action==='activate'&&!confirm(`Make the published version of ${m.name} live now? Unpublished edits stay in draft.`)) return;
+  const switching=!['undo','redo','publish'].includes(action);
+  const controls=[document.querySelector('.workspace-shell'),byId('studioBar'),byId('modalBody')];
+  if(switching) {
+    studio.switching=true;
+    for(const element of controls) element.inert=true;
+  }
   try {
     if (['undo','redo'].includes(action)) {
       if (!studio[action].length) return;
@@ -230,10 +250,16 @@ async function studioAction(action,id=studio.selected,payload={}) {
     await loadAllData();
     if (['read','copy','restore'].includes(action)) document.querySelector('[data-tab="menu"]').click();
     const panel=document.querySelector('[data-tab].active')?.dataset.tab;
-    if(panel==='insights') loadStudioPanel(panel);
+    if(['insights','history','stock'].includes(panel)) loadStudioPanel(panel);
     showToast(action==='publish'?'Version published':action==='activate'?'Live menu switched':'Workspace updated');
   } catch(error) { alert(error.message); renderStudio(); }
-  finally {studio.busy=false;}
+  finally {
+    studio.busy=false;
+    if(switching) {
+      studio.switching=false;
+      for(const element of controls) element.inert=false;
+    }
+  }
 }
 
 async function renderStock() {
@@ -247,17 +273,25 @@ async function renderStock() {
   const draw=()=>{
     const q=box.querySelector('#stockSearch').value.toLowerCase();
     box.querySelector('#stockList').innerHTML=live.categories.filter(c=>c.is_visible).map(c=>{
-      const items=live.items.filter(i=>i.category_id===c.id && i.is_visible && JSON.stringify(i.name).toLowerCase().includes(q));
+      const items=live.items.filter(i=>i.category_id===c.id && listedProduct(live,i) && JSON.stringify(i.name).toLowerCase().includes(q));
       if (!items.length) return '';
       return `<h3 class="mode-heading">${esc(getLabel(c.name))}</h3>`+items.map(i=>`<div class="item-row"><strong class="item-main">${esc(getLabel(i.name))}</strong>
-        <span>${i.is_sold_out?'Sold out':'Available'}</span><button class="btn ${i.is_sold_out?'btn-olive':'btn-ghost'}" data-stock="${i.id}">${i.is_sold_out?'Make available':'Mark sold out'}</button></div>`).join('');
-    }).join('');
+        <span>${i.is_sold_out?'Sold out':servingNow(i)?'Available':'Outside serving hours'}</span><button class="btn ${i.is_sold_out?'btn-olive':'btn-ghost'}" data-stock="${i.id}">${i.is_sold_out?'Make available':'Mark sold out'}</button></div>`).join('');
+    }).join('') || '<p class="card">No matching products on the live menu.</p>';
   };
   box.querySelector('#stockSearch').oninput=draw;
   box.querySelector('#stockList').onclick=async e=>{
     const button=e.target.closest('[data-stock]');
     if (!button) return;
     const product=live.items.find(i=>i.id===button.dataset.stock);
+    if(studio.busy || (LiveEditor.pending() && !await LiveEditor.save())) return;
+    if(studio.busy || !button.isConnected) return;
+    const owner=studio.role==='owner';
+    const lock=[document.querySelector('.workspace-shell'),byId('studioBar')];
+    if(owner) {
+      studio.busy=studio.switching=true;
+      for(const element of lock) element.inert=true;
+    }
     button.disabled=true;
     try {
       await remote('stock',{menu_id:live.collectionId,product_id:product.id,sold:!product.is_sold_out});
@@ -265,6 +299,12 @@ async function renderStock() {
       notifyMenu(); draw();
       if (studio.role==='owner' && studio.selected===live.collectionId) { await readCollection(studio.selected);await loadAllData(); }
     } catch(error) {alert(error.message);button.disabled=false;}
+    finally {
+      if(owner) {
+        studio.busy=studio.switching=false;
+        for(const element of lock) element.inert=false;
+      }
+    }
   };
   draw();
 }
@@ -272,12 +312,13 @@ async function loadStudioPanel(panel,days=1) {
   try {
     if (panel==='dashboard' && studio.doc) renderDashboard();
     if (panel==='stock') await renderStock();
+    if (panel==='history') await loadActivity();
     if (panel==='team') {
       const team=await request('staff');
       if(studio.role!=='owner') return;
-      byId('tab-team').innerHTML=`<h1 class="panel-title">Staff access</h1><p class="panel-sub">Create accounts in Supabase Auth. Owners control all menus. Colleagues can only update live availability.</p>
+      byId('tab-team').innerHTML=`<h1 class="panel-title">Staff access</h1><p class="panel-sub">Create accounts in Supabase Auth. Owners control all menus. Colleagues can only update live availability. ${byId('tab-reservations')?'Reservations staff can manage bookings only. Owners need separate booking access. Assigning a role replaces the current role.':''}</p>
         <form class="tools card" id="staffForm"><input class="input" placeholder="Supabase Auth user UUID" aria-label="Auth user UUID" required id="staffId">
-        <select class="select" id="staffRole"><option value="colleague">Colleague</option><option value="owner">Owner</option></select>
+        <select class="select" id="staffRole"><option value="colleague">Colleague</option>${byId('tab-reservations')?'<option value="reservations">Reservations only</option>':''}<option value="owner">Owner</option></select>
         <button class="btn btn-olive">Assign role</button></form>
         ${team.map(u=>`<div class="item-row"><span class="item-main">${esc(u.email||u.id)}</span>${esc(u.role)}
         ${u.self?'You':`<button class="btn btn-ghost" onclick="setAccess('${u.id}','remove')">Remove access</button>`}</div>`).join('')}`;

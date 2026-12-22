@@ -6,6 +6,9 @@ select
   to_regclass('saloon.staff') is not null as staff,
   to_regprocedure('public.saloon_studio(text,uuid,integer,jsonb)') is not null as menu_editor,
   exists(select from storage.buckets where id='menu-images') as image_bucket,
+  to_regclass('saloon.activity') is not null as staff_activity,
+  to_regprocedure('public.manage_booking(uuid,text,jsonb)') is not null as booking_tools,
+  to_regprocedure('public.reservation_calendar(uuid,date)') is not null as calendar,
   to_regclass('public.reservations') is not null as bookings,
   to_regclass('public.reservation_operators') is not null as booking_access,
   to_regprocedure('public.record_reservation_delivery(text,text,timestamp with time zone)') is not null as delivery_tracking;

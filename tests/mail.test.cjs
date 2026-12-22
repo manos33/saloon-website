@@ -18,7 +18,9 @@ test('Reservation mail keeps guest and staff information separate in both langua
       assert.ok(m.html.includes('lang="'+(staff?'en':lang)+'"'));
       assert.ok(m.html.includes('Anna &amp; Elena'));
       assert.ok(m.html.includes('alt="Saloon Beach Bar"'));
-      assert.equal(m.html.includes('https://saloonbeachbar.com/images/hero.JPG'),!staff);
+      assert.match(m.html,/bgcolor="#30261f" style="background-color:#30261f;/);
+      assert.doesNotMatch(m.html,/hero\.jpg|background-image|\sbackground=|masthead/i);
+      assert.equal((m.html.match(/<img\b/g)||[]).length,1);
       assert.doesNotMatch(m.html,/MASTICHARI · KOS|ΜΑΣΤΙΧΑΡΙ · ΚΩΣ|mastichari-sunset\.png/i);
       assert.equal(m.html.includes('&lt;note&gt;'),staff);
       assert.equal(m.text.includes('Private request'),staff);
